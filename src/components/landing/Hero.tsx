@@ -51,7 +51,7 @@ export default function HeroSection() {
           </motion.h1>
 
           <motion.p
-            className="text-muted-foreground mt-4 mb-6 text-base md:text-xl"
+            className="text-muted-foreground mt-4 mb-6 text-base md:text-lg"
             variants={itemVariants}
           >
             You see it, you love it, and three weeks later it's gone forever.

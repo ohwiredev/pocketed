@@ -2,9 +2,11 @@ import useSWR from "swr";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import type { Collection } from "@/types/collection";
+import { useSubscription } from "./useSubscription";
 
 export function useCollections() {
   const { session, isInitialized } = useAuth();
+  const { isPro } = useSubscription();
   const user = session?.user;
 
   const { data, error, isLoading, mutate } = useSWR(
@@ -46,7 +48,12 @@ export function useCollections() {
 
   const createCollection = async (name: string) => {
     if (!user) return;
-    const { data, error: createError } = await supabase
+
+    if (!isPro && data && data.length >= 3) {
+      throw new Error("limit_reached");
+    }
+
+    const { data: insertedData, error: createError } = await supabase
       .from("collections")
       .insert([{ name, user_id: user.id }])
       .select()
@@ -56,13 +63,13 @@ export function useCollections() {
 
     // Optimistic update
     const newCollection: Collection = {
-      ...data,
+      ...insertedData,
       video_count: 0,
       thumbnails: [],
     };
 
     mutate((prev) => [newCollection, ...(prev || [])], false);
-    return data;
+    return insertedData;
   };
 
   const deleteCollection = async (id: string) => {

@@ -26,7 +26,7 @@ const itemVariants = {
 };
 
 const freeFeatures = [
-  "Save up to 50 videos",
+  "Save up to 25 videos",
   "AI auto tagging",
   "Search and filtering",
   "Mobile PWA + bookmarklet",
@@ -58,7 +58,7 @@ export default function Pricing() {
             <h2 className="text-foreground font-serif text-4xl md:text-5xl">
               Simple pricing, no surprises
             </h2>
-            <p className="mt-4 text-muted-foreground text-lg">
+            <p className="mt-4 text-muted-foreground text-base md:text-lg">
               Start free. Upgrade when you're ready. Cancel anytime.
             </p>
           </motion.div>

@@ -62,7 +62,7 @@ export default function HowItWorks() {
                 <h3 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl font-serif mb-4">
                   See something that stops you
                 </h3>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
+                <p className="text-muted-foreground text-base md:text-lg  leading-relaxed max-w-xl">
                   Scrolling and something stops you. A recipe, a place, a
                   workout. No need to screenshot or copy links anymore.
                 </p>
@@ -121,7 +121,7 @@ export default function HowItWorks() {
                 <h3 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl font-serif mb-4">
                   Pocket it instantly
                 </h3>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
+                <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl">
                   Share sheet, tap Pocketed. Title, thumbnail, and tags are
                   handled instantly with intelligent categorization.
                 </p>
@@ -142,7 +142,7 @@ export default function HowItWorks() {
                 <h3 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl font-serif mb-4">
                   Find it when you need it
                 </h3>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
+                <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl">
                   Search by anything a topic, a vibe, or a half remembered
                   phrase. Pocketed retrieves it instantly.
                 </p>
@@ -151,7 +151,7 @@ export default function HowItWorks() {
               {/* Image side */}
               <div className="order-1 md:order-2 relative group">
                 {/* Glow backdrop effect */}
-                <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-sky-500/10 to-blue-500/10 opacity-70 blur-xl group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                <div className="absolute -inset-4 rounded-3xl bg-linear-to-tr from-sky-500/10 to-blue-500/10 opacity-70 blur-xl group-hover:opacity-100 transition-opacity duration-500 -z-10" />
 
                 <Card
                   className="aspect-video overflow-hidden p-0 border border-foreground/10 shadow-xl hover:shadow-2xl hover:border-sky-500/20 transition-all duration-300 hover:scale-[1.02]"

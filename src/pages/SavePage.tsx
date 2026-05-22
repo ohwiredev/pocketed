@@ -3,6 +3,7 @@ import { CheckCircle2, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import trademark from "@/assets/brand/trademark.svg";
+import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,7 +27,8 @@ type SavePageState =
   | "saving"
   | "saved"
   | "error"
-  | "duplicate";
+  | "duplicate"
+  | "payment_required";
 
 const PLATFORM_LABELS: Record<string, string> = {
   tiktok: "TikTok",
@@ -82,12 +84,15 @@ export default function SavePage() {
     savedVideo,
     tags,
     notes,
+    title: flowTitle,
     errorMsg,
     save,
     addTag,
     removeTag,
     setNotes,
     updateNotes,
+    setTitle,
+    updateTitle,
     reset,
   } = useSaveVideoFlow();
 
@@ -95,6 +100,7 @@ export default function SavePage() {
   const [url, setUrl] = useState(resolvedSharedUrl);
   const [tagInput, setTagInput] = useState("");
   const [pageState, setPageState] = useState<SavePageState>("idle");
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [loadMsgIdx, setLoadMsgIdx] = useState(0);
   const autoSaveAttempted = useRef<string | null>(null);
   const isSavingRef = useRef(false);
@@ -132,6 +138,7 @@ export default function SavePage() {
       return () => clearTimeout(t);
     } else if (flowState === "error") setPageState("error");
     else if (flowState === "duplicate") setPageState("duplicate");
+    else if (flowState === "payment_required") setPageState("payment_required");
   }, [flowState]);
 
   // When URL is resolved and auth is ready, show confirm or auth-required
@@ -139,11 +146,21 @@ export default function SavePage() {
     if (!isInitialized || !url || pageState !== "idle") return;
 
     if (session) {
-      setPageState("confirm");
+      // Auto-start saving if the URL came from a shared entry point (query param or pending share)
+      if (resolvedSharedUrl && !autoSaveAttempted.current) {
+        autoSaveAttempted.current = url;
+        isSavingRef.current = true;
+        setPageState("saving");
+        save(url).finally(() => {
+          isSavingRef.current = false;
+        });
+      } else {
+        setPageState("confirm");
+      }
     } else {
       setPageState("auth-required");
     }
-  }, [isInitialized, session, url, pageState]);
+  }, [isInitialized, session, url, pageState, resolvedSharedUrl, save]);
 
   const handleConfirmSave = () => {
     if (!url.trim() || isSavingRef.current) return;
@@ -399,6 +416,20 @@ export default function SavePage() {
 
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                        Title
+                      </label>
+                      <Input
+                        placeholder="Video title"
+                        value={flowTitle}
+                        onChange={(e) => setTitle(e.target.value)}
+                        onBlur={updateTitle}
+                        className="h-10 text-sm font-semibold"
+                        enterKeyHint="done"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                         Tags
                       </label>
                       <div className="flex flex-wrap gap-2">
@@ -566,6 +597,34 @@ export default function SavePage() {
                   </div>
                 </div>
               )}
+
+              {/* Payment Required */}
+              {pageState === "payment_required" && (
+                <div className="space-y-6 text-center">
+                  <div className="space-y-2">
+                    <h1 className="text-xl font-semibold">
+                      Premium Upgrade Required
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                      You've hit the 25-video free tier save limit. Upgrade to
+                      Pro to unlock unlimited saves!
+                    </p>
+                  </div>
+                  <Button
+                    className="w-full h-12"
+                    onClick={() => setIsUpgradeModalOpen(true)}
+                  >
+                    Upgrade Now
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full h-12 text-muted-foreground"
+                    onClick={handleCancel}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -577,6 +636,12 @@ export default function SavePage() {
           Pocketed — Your AI-powered video library
         </p>
       </footer>
+
+      <PremiumUpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        triggerSource="videos"
+      />
     </div>
   );
 }

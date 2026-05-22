@@ -51,6 +51,48 @@ function isValidUrl(value: string): boolean {
   }
 }
 
+function getPlaceholderThumbnail(platform: string): string {
+  let gradStart = "%230f6e56"; // Default Pocketed green
+  let gradEnd = "%230a2e26";
+  const textColor = "%23ffffff";
+  let brandName = "Pocketed";
+
+  if (platform === "tiktok") {
+    gradStart = "%23121212";
+    gradEnd = "%23000000";
+    brandName = "TikTok";
+  } else if (platform === "instagram") {
+    gradStart = "%23833ab4";
+    gradEnd = "%23fd1d1d";
+    brandName = "Instagram";
+  } else if (platform === "youtube") {
+    gradStart = "%23ff0000";
+    gradEnd = "%23282828";
+    brandName = "YouTube";
+  }
+
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='640' viewBox='0 0 360 640'>
+    <defs>
+      <linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+        <stop offset='0%' stop-color='${gradStart}'/>
+        <stop offset='100%' stop-color='${gradEnd}'/>
+      </linearGradient>
+    </defs>
+    <rect width='100%' height='100%' fill='url(#g)'/>
+    <circle cx='180' cy='320' r='100' fill='white' opacity='0.03'/>
+    <circle cx='180' cy='320' r='60' fill='white' opacity='0.03'/>
+    <text x='50%' y='280' font-family='system-ui, sans-serif' font-weight='bold' font-size='18' fill='${textColor}' opacity='0.4' text-anchor='middle' letter-spacing='4'>POCKETED</text>
+    <text x='50%' y='330' font-family='system-ui, sans-serif' font-weight='bold' font-size='28' fill='${textColor}' text-anchor='middle'>${brandName}</text>
+    <text x='50%' y='370' font-family='system-ui, sans-serif' font-size='14' fill='${textColor}' opacity='0.7' text-anchor='middle'>Video Library</text>
+  </svg>`;
+
+  const encodedSvg = encodeURIComponent(svg)
+    .replace(/'/g, "%27")
+    .replace(/"/g, "%22");
+
+  return `data:image/svg+xml;utf8,${encodedSvg}`;
+}
+
 async function getInstagramMetadata(url: string) {
   const response = await fetch(
     `https://api.microlink.io/?url=${encodeURIComponent(url)}`,
@@ -175,12 +217,21 @@ Deno.serve(async (req) => {
     const message =
       err instanceof Error ? err.message : "Failed to fetch metadata";
 
-    console.error("Metadata fetch error:", message);
+    console.warn("Metadata fetch error, falling back to placeholder:", message);
 
-    return new Response(JSON.stringify({ error: message }), {
-      status: 502,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
+    const defaultTitles: Record<string, string> = {
+      tiktok: "TikTok Video",
+      instagram: "Instagram Post",
+      youtube: "YouTube Video",
+    };
+
+    meta = {
+      title: defaultTitles[platform] || "Untitled Video",
+      thumbnail_url: getPlaceholderThumbnail(platform),
+      aspect_ratio: platform === "youtube" ? "horizontal" : "vertical",
+      video_url: url,
+      author: null,
+    };
   }
 
   // ── Save to database ──────────────────────────────────────────

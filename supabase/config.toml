@@ -425,6 +425,18 @@ import_map = "./functions/auto-tag/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
 entrypoint = "./functions/auto-tag/index.ts"
+
+[functions.create-lemon-checkout]
+enabled = true
+verify_jwt = true
+import_map = "./functions/create-lemon-checkout/deno.json"
+entrypoint = "./functions/create-lemon-checkout/index.ts"
+
+[functions.lemon-webhook]
+enabled = true
+verify_jwt = false
+import_map = "./functions/lemon-webhook/deno.json"
+entrypoint = "./functions/lemon-webhook/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/auto-tag/*.html" ]

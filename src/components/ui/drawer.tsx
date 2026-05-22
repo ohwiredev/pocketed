@@ -12,6 +12,7 @@ interface DrawerProps {
   setActiveSnapPoint?: (snapPoint: number | string | null) => void;
   shouldScaleBackground?: boolean;
   modal?: boolean;
+  repositionInputs?: boolean;
 }
 
 const Drawer = ({
@@ -19,13 +20,14 @@ const Drawer = ({
   snapPoints,
   activeSnapPoint,
   setActiveSnapPoint,
-  shouldScaleBackground = true,
+  shouldScaleBackground = false,
   modal = true,
+  repositionInputs = false,
   ...props
 }: DrawerProps) => (
   <DrawerPrimitive.Root
     shouldScaleBackground={shouldScaleBackground}
-    repositionInputs={true}
+    repositionInputs={repositionInputs}
     modal={modal}
     snapPoints={snapPoints}
     activeSnapPoint={activeSnapPoint}
@@ -69,8 +71,15 @@ const DrawerContent = React.forwardRef<
     if (!vv) return;
 
     const handle = () => {
+      const activeEl = document.activeElement;
+      const isInputActive =
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          (activeEl as HTMLElement).isContentEditable);
+
       const diff = window.innerHeight - vv.height;
-      if (diff > 100) {
+      if (isInputActive && diff > 150) {
         setKeyboardPadding(diff);
         setKeyboardOpen(true);
       } else {
@@ -80,7 +89,11 @@ const DrawerContent = React.forwardRef<
     };
 
     vv.addEventListener("resize", handle);
-    return () => vv.removeEventListener("resize", handle);
+    vv.addEventListener("scroll", handle);
+    return () => {
+      vv.removeEventListener("resize", handle);
+      vv.removeEventListener("scroll", handle);
+    };
   }, []);
 
   return (

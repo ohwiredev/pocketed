@@ -1,6 +1,7 @@
-import { Bell, LogOut, Palette } from "lucide-react";
+import { Bell, CreditCard, LogOut, Palette, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useMeta } from "@/hooks/useMeta";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useTitle } from "@/hooks/useTitle";
 
 export default function ProfilePage() {
@@ -21,6 +23,8 @@ export default function ProfilePage() {
     description: "Manage your Pocketed account settings and preferences.",
   });
   const { session, signOut, updateProfile } = useAuth();
+  const { status, isPro, loading: subLoading } = useSubscription();
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
   const user = session?.user;
   const currentDisplayName =
@@ -69,6 +73,13 @@ export default function ProfilePage() {
           <CardContent>
             <div className="flex items-center gap-4">
               <Avatar className="h-16 w-16 border-2 border-primary/20">
+                <AvatarImage
+                  src={
+                    user?.user_metadata?.avatar_url ||
+                    `https://api.dicebear.com/9.x/lorelei/svg?seed=${encodeURIComponent(currentDisplayName || "User")}`
+                  }
+                  alt={currentDisplayName || "User"}
+                />
                 <AvatarFallback className="text-xl bg-primary/10 text-primary">
                   {initials}
                 </AvatarFallback>
@@ -117,6 +128,89 @@ export default function ProfilePage() {
                 {isUpdating ? "Saving..." : "Save Changes"}
               </Button>
             </form>
+          </CardContent>
+        </Card>
+
+        {/* Billing & Subscription */}
+        <Card
+          className={
+            isPro
+              ? "border-primary/20 bg-gradient-to-br from-background via-primary/5 to-background"
+              : ""
+          }
+        >
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="h-5 w-5 text-muted-foreground" />
+                  Subscription & Billing
+                </CardTitle>
+                <CardDescription>
+                  Manage your subscription plans and invoices.
+                </CardDescription>
+              </div>
+              {isPro && (
+                <div className="flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider animate-pulse">
+                  <Sparkles className="size-3.5 fill-primary" />
+                  Pro Active
+                </div>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {subLoading ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="size-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                Loading billing status...
+              </div>
+            ) : isPro ? (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-muted/30 p-4 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold">Pocketed Pro Member</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Status:{" "}
+                      <span className="capitalize font-medium text-foreground">
+                        {status}
+                      </span>
+                    </p>
+                  </div>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="sm:w-auto h-10 border-primary/20 text-primary hover:bg-primary/5 cursor-pointer"
+                  >
+                    <a
+                      href="https://my.lemonsqueezy.com/billing"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Manage Subscription
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-muted/40 p-4 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold">Free Plan</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Save up to 25 videos and create up to 3 custom
+                      collections.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={() => setIsUpgradeModalOpen(true)}
+                    className="sm:w-auto h-10 cursor-pointer"
+                  >
+                    <Sparkles className="mr-2 size-4 fill-white animate-bounce" />
+                    Upgrade to Pro
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -181,6 +275,11 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      <PremiumUpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+      />
     </main>
   );
 }

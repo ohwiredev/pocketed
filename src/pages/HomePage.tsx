@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { PackageOpen, Plus } from "lucide-react";
-import { useCallback, useState } from "react";
+import { PackageOpen, Plus, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { PlatformFilter } from "@/components/FilterBar";
 import FilterBar from "@/components/FilterBar";
 import AddToCollectionModal from "@/components/modals/AddToCollectionModal";
@@ -31,6 +32,16 @@ export default function HomePage() {
     useState<Video | null>(null);
   const [videoToDelete, setVideoToDelete] = useState<Video | null>(null);
   const [isSaveSheetOpen, setIsSaveSheetOpen] = useState(false);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("payment") === "success") {
+      setShowSuccessToast(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // Derive top tags
   const tagCounts = new Map<string, number>();
@@ -223,6 +234,38 @@ export default function HomePage() {
         title="Remove Video"
         description="Are you sure you want to remove this video? This action cannot be undone."
       />
+
+      {/* Premium Upgrade Success Toast */}
+      <AnimatePresence>
+        {showSuccessToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.9 }}
+            className="fixed top-6 inset-x-4 mx-auto max-w-sm bg-linear-to-r from-primary via-violet-600 to-primary text-white p-4 rounded-2xl shadow-2xl shadow-primary/20 border border-primary/20 z-100 flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div className="size-8 rounded-full bg-white/20 flex items-center justify-center">
+                <Sparkles className="size-4 text-white fill-white" />
+              </div>
+              <div>
+                <p className="font-semibold text-sm">
+                  Welcome to Pocketed Pro!
+                </p>
+                <p className="text-xs text-white/80">
+                  Your subscription is now active.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowSuccessToast(false)}
+              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

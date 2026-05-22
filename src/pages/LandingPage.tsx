@@ -1,14 +1,31 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import CallToAction from "@/components/landing/CTA";
-import Pricing from "@/components/landing/Pricing";
 import Footer from "@/components/landing/Footer";
 import HeroSection from "@/components/landing/Hero";
 import HowItWorks from "@/components/landing/HowItWorks";
+import Pricing from "@/components/landing/Pricing";
 import Testimonials from "@/components/landing/Testimonials";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useMeta } from "@/hooks/useMeta";
 import { useTitle } from "@/hooks/useTitle";
+import { isRunningStandalone } from "@/lib/shareTarget";
 
 export default function LandingPage() {
+  const { session, isInitialized } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    if (session) {
+      if (!import.meta.env.DEV || isRunningStandalone()) {
+        navigate("/home", { replace: true });
+      }
+    }
+  }, [isInitialized, session, navigate]);
+
   useTitle("Your AI Powered Video Library");
   useMeta({
     description:

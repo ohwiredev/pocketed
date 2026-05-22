@@ -19,7 +19,13 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-3 pl-2">
             <Avatar className="h-9 w-9 border border-primary/20">
-              <AvatarImage src={user?.user_metadata?.avatar_url} />
+              <AvatarImage
+                src={
+                  user?.user_metadata?.avatar_url ||
+                  `https://api.dicebear.com/9.x/lorelei/svg?seed=${encodeURIComponent(userName)}`
+                }
+                alt={userName}
+              />
               <AvatarFallback className="bg-primary/10 text-primary uppercase text-xs">
                 {user?.email?.substring(0, 2) || "U"}
               </AvatarFallback>

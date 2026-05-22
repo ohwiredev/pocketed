@@ -3,10 +3,12 @@ import { FolderPlus, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 import CollectionCard from "@/components/CollectionCard";
 import CreateCollectionModal from "@/components/modals/CreateCollectionModal";
+import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
 import RenameCollectionModal from "@/components/modals/RenameCollectionModal";
 import { Button } from "@/components/ui/button";
 import { useCollections } from "@/hooks/useCollections";
 import { useMeta } from "@/hooks/useMeta";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useTitle } from "@/hooks/useTitle";
 
 export default function CollectionsPage() {
@@ -21,11 +23,21 @@ export default function CollectionsPage() {
     deleteCollection,
     renameCollection,
   } = useCollections();
+  const { isPro } = useSubscription();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [renamingCollection, setRenamingCollection] = useState<{
     id: string;
     name: string;
   } | null>(null);
+
+  const handleOpenCreateModal = () => {
+    if (!isPro && collections.length >= 3) {
+      setIsUpgradeModalOpen(true);
+    } else {
+      setIsCreateModalOpen(true);
+    }
+  };
 
   const container = {
     hidden: { opacity: 0 },
@@ -49,7 +61,7 @@ export default function CollectionsPage() {
           </p>
         </div>
         <Button
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={handleOpenCreateModal}
           className="hidden md:flex gap-2 shadow-lg transition-all"
         >
           <Plus className="h-5 w-5" />
@@ -112,7 +124,7 @@ export default function CollectionsPage() {
 
       {/* Floating Action Button for Mobile */}
       <Button
-        onClick={() => setIsCreateModalOpen(true)}
+        onClick={handleOpenCreateModal}
         className="fixed bottom-24 right-6 h-14 w-14 rounded-full shadow-2xl md:hidden z-50"
         size="icon"
       >
@@ -131,6 +143,12 @@ export default function CollectionsPage() {
         onRename={renameCollection}
         collectionId={renamingCollection?.id || null}
         currentName={renamingCollection?.name || ""}
+      />
+
+      <PremiumUpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        triggerSource="collections"
       />
     </main>
   );
