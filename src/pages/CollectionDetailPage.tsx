@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AddVideosModal from "@/components/modals/AddVideosModal";
 import DeleteConfirmationModal from "@/components/modals/DeleteConfirmationModal";
+import EditNoteModal from "@/components/modals/EditNoteModal";
 import EditTagsModal from "@/components/modals/EditTagsModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,9 +25,11 @@ export default function CollectionDetailPage() {
     addVideosToCollection,
     removeVideoFromCollection,
     updateVideoTags,
+    updateVideoNotes,
   } = useCollectionDetail(id);
 
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
+  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(null);
   const [videoToRemove, setVideoToRemove] = useState<Video | null>(null);
 
   // Actually, let's use the renameCollection from useCollections if needed,
@@ -164,6 +167,7 @@ export default function CollectionDetailPage() {
               video={video}
               onRemove={() => setVideoToRemove(video)}
               onEditTags={(v) => setEditingVideo(v)}
+              onEditNotes={(v) => setEditingNotesVideo(v)}
             />
           ))}
         </div>
@@ -181,6 +185,13 @@ export default function CollectionDetailPage() {
         onClose={() => setEditingVideo(null)}
         video={editingVideo}
         onSaveTags={updateVideoTags}
+      />
+
+      <EditNoteModal
+        isOpen={!!editingNotesVideo}
+        onClose={() => setEditingNotesVideo(null)}
+        video={editingNotesVideo}
+        onSaveNotes={updateVideoNotes}
       />
 
       <DeleteConfirmationModal

@@ -6,6 +6,7 @@ import type { PlatformFilter } from "@/components/FilterBar";
 import FilterBar from "@/components/FilterBar";
 import AddToCollectionModal from "@/components/modals/AddToCollectionModal";
 import DeleteConfirmationModal from "@/components/modals/DeleteConfirmationModal";
+import EditNoteModal from "@/components/modals/EditNoteModal";
 import EditTagsModal from "@/components/modals/EditTagsModal";
 import SaveSheet from "@/components/SaveSheet";
 import VideoCard from "@/components/VideoCard";
@@ -23,11 +24,12 @@ export default function HomePage() {
   });
 
   const { session } = useAuth();
-  const { videos, loading, updateVideoTags, deleteVideo } = useVideos();
+  const { videos, loading, updateVideoTags, updateVideoNotes, deleteVideo } = useVideos();
   const [activePlatform, setActivePlatform] = useState<PlatformFilter>("all");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
+  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(null);
   const [addingVideoToCollection, setAddingVideoToCollection] =
     useState<Video | null>(null);
   const [videoToDelete, setVideoToDelete] = useState<Video | null>(null);
@@ -154,6 +156,7 @@ export default function HomePage() {
                   <VideoCard
                     video={video}
                     onEditTags={(v) => setEditingVideo(v)}
+                    onEditNotes={(v) => setEditingNotesVideo(v)}
                     onAddToCollection={(v) => setAddingVideoToCollection(v)}
                     onTagClick={(tag) => setActiveTags([tag])}
                     onRemove={() => setVideoToDelete(video)}
@@ -210,6 +213,13 @@ export default function HomePage() {
         onClose={() => setEditingVideo(null)}
         video={editingVideo}
         onSaveTags={updateVideoTags}
+      />
+
+      <EditNoteModal
+        isOpen={!!editingNotesVideo}
+        onClose={() => setEditingNotesVideo(null)}
+        video={editingNotesVideo}
+        onSaveNotes={updateVideoNotes}
       />
 
       <AddToCollectionModal

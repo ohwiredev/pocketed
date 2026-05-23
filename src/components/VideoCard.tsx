@@ -3,6 +3,7 @@ import {
   ExternalLink,
   FolderPlus,
   MoreVertical,
+  Pencil,
   Play,
   Tags,
   Trash2,
@@ -25,6 +26,7 @@ interface VideoCardProps {
   video: Video;
   onRemove?: (id: string) => void;
   onEditTags?: (video: Video) => void;
+  onEditNotes?: (video: Video) => void;
   onAddToCollection?: (video: Video) => void;
   onTagClick?: (tag: string) => void;
 }
@@ -33,6 +35,7 @@ export default function VideoCard({
   video,
   onRemove,
   onEditTags,
+  onEditNotes,
   onAddToCollection,
   onTagClick,
 }: VideoCardProps) {
@@ -123,7 +126,7 @@ export default function VideoCard({
       </div>
 
       {/* Action Menu */}
-      {(onRemove || onEditTags || onAddToCollection) && (
+      {(onRemove || onEditTags || onEditNotes || onAddToCollection) && (
         <div
           className={cn(
             "absolute top-3 right-3 z-10 transition-opacity",
@@ -150,6 +153,18 @@ export default function VideoCard({
                 >
                   <Tags className="h-5 w-5 md:h-4 md:w-4 text-muted-foreground" />
                   <span className="text-base md:text-sm">Edit Tags</span>
+                </ResponsiveDropdownMenuItem>
+              )}
+              {onEditNotes && (
+                <ResponsiveDropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEditNotes(video);
+                  }}
+                  className="cursor-pointer gap-3"
+                >
+                  <Pencil className="h-5 w-5 md:h-4 md:w-4 text-muted-foreground" />
+                  <span className="text-base md:text-sm">Edit Note</span>
                 </ResponsiveDropdownMenuItem>
               )}
               {onAddToCollection && (

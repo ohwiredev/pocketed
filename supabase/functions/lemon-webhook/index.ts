@@ -5,26 +5,48 @@ async function verifySignature(
   bodyText: string,
   signature: string,
 ): Promise<boolean> {
-  const encoder = new TextEncoder();
-  const keyData = encoder.encode(secret);
-  const messageData = encoder.encode(bodyText);
+  try {
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(secret);
+    const messageData = encoder.encode(bodyText);
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    keyData,
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
+    const key = await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
 
-  const signatureBuffer = await crypto.subtle.sign("HMAC", key, messageData);
+    // Convert hex signature to Uint8Array safely
+    const cleanSignature = signature.trim().toLowerCase();
+    if (cleanSignature.length !== 64) {
+      console.warn(`Invalid signature format length: ${cleanSignature.length} (expected 64)`);
+      return false;
+    }
 
-  const signatureArray = Array.from(new Uint8Array(signatureBuffer));
-  const computedSignature = signatureArray
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+    const sigBytes = new Uint8Array(cleanSignature.length / 2);
+    for (let i = 0; i < cleanSignature.length; i += 2) {
+      sigBytes[i / 2] = parseInt(cleanSignature.substring(i, i + 2), 16);
+    }
 
-  return computedSignature === signature;
+    const isValid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      sigBytes,
+      messageData,
+    );
+
+    if (!isValid) {
+      console.warn("Signature verification failed. Potential mismatch between LEMON_SQUEEZY_WEBHOOK_SECRET and the webhook secret configured in Lemon Squeezy dashboard.");
+      console.log(`Diagnostics: secret_len=${secret.length}, body_len=${bodyText.length}, signature_len=${signature.length}`);
+    }
+
+    return isValid;
+  } catch (err) {
+    console.error("Signature verification error:", err);
+    return false;
+  }
 }
 
 Deno.serve(async (req) => {

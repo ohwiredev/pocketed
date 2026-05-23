@@ -60,11 +60,13 @@ export default function PremiumUpgradeModal({
         throw new Error("You must be logged in to subscribe.");
       }
 
+      const redirectUrl = `${window.location.origin}/profile`;
+
       // Invoke create-lemon-checkout Edge Function
       const { data, error } = await supabase.functions.invoke(
         "create-lemon-checkout",
         {
-          body: { variantId },
+          body: { variantId, redirectUrl },
         },
       );
 

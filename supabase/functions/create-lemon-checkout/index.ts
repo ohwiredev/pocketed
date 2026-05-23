@@ -17,9 +17,11 @@ Deno.serve(async (req) => {
 
   // ── Parse request body ──────────────────────────────────────────
   let variantId: string;
+  let redirectUrl: string | undefined;
   try {
     const body = await req.json();
     variantId = body.variantId;
+    redirectUrl = body.redirectUrl;
   } catch {
     return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
       status: 400,
@@ -107,6 +109,9 @@ Deno.serve(async (req) => {
             checkout_options: {
               embed: false,
             },
+            product_options: redirectUrl ? {
+              redirect_url: redirectUrl,
+            } : undefined,
           },
           relationships: {
             store: {

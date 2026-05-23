@@ -29,7 +29,7 @@ const itemVariants = {
 
 export default function HeroSection() {
   return (
-    <section className="py-20 lg:pt-32 overflow-hidden">
+    <section id="features" className="py-20 lg:pt-32 overflow-hidden">
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6">
         <motion.div
           className="relative max-w-3xl"

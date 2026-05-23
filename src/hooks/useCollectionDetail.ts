@@ -127,6 +127,28 @@ export function useCollectionDetail(collectionId: string | undefined) {
     }
   };
 
+  const updateVideoNotes = async (videoId: string, newNotes: string) => {
+    try {
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ notes: newNotes })
+        .eq("id", videoId);
+
+      if (updateError) throw updateError;
+
+      mutateVideos(
+        (prevVideos) =>
+          prevVideos?.map((v) =>
+            v.id === videoId ? { ...v, notes: newNotes } : v,
+          ),
+        false,
+      );
+    } catch (err: any) {
+      console.error("Failed to update notes in collection", err.message);
+      throw err;
+    }
+  };
+
   return {
     videos: videos || [],
     loading: colLoading || videosLoading,
@@ -135,6 +157,7 @@ export function useCollectionDetail(collectionId: string | undefined) {
     addVideosToCollection,
     removeVideoFromCollection,
     updateVideoTags,
+    updateVideoNotes,
     mutateVideos,
   };
 }

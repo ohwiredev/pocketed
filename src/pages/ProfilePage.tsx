@@ -1,4 +1,4 @@
-import { Bell, CreditCard, LogOut, Palette, Sparkles } from "lucide-react";
+import { Bell, LogOut, Palette, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -135,17 +135,14 @@ export default function ProfilePage() {
         <Card
           className={
             isPro
-              ? "border-primary/20 bg-gradient-to-br from-background via-primary/5 to-background"
+              ? "border-primary/20 bg-linear-to-br from-background via-primary/5 to-background"
               : ""
           }
         >
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="flex items-center gap-2">
-                  <CreditCard className="h-5 w-5 text-muted-foreground" />
-                  Subscription & Billing
-                </CardTitle>
+                <CardTitle>Subscription & Billing</CardTitle>
                 <CardDescription>
                   Manage your subscription plans and invoices.
                 </CardDescription>
