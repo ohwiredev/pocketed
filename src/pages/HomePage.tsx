@@ -24,12 +24,15 @@ export default function HomePage() {
   });
 
   const { session } = useAuth();
-  const { videos, loading, updateVideoTags, updateVideoNotes, deleteVideo } = useVideos();
+  const { videos, loading, updateVideoTags, updateVideoNotes, deleteVideo } =
+    useVideos();
   const [activePlatform, setActivePlatform] = useState<PlatformFilter>("all");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
-  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(null);
+  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(
+    null,
+  );
   const [addingVideoToCollection, setAddingVideoToCollection] =
     useState<Video | null>(null);
   const [videoToDelete, setVideoToDelete] = useState<Video | null>(null);

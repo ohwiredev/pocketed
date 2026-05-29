@@ -109,9 +109,11 @@ Deno.serve(async (req) => {
             checkout_options: {
               embed: false,
             },
-            product_options: redirectUrl ? {
-              redirect_url: redirectUrl,
-            } : undefined,
+            product_options: redirectUrl
+              ? {
+                  redirect_url: redirectUrl,
+                }
+              : undefined,
           },
           relationships: {
             store: {

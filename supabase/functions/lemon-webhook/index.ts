@@ -21,7 +21,9 @@ async function verifySignature(
     // Convert hex signature to Uint8Array safely
     const cleanSignature = signature.trim().toLowerCase();
     if (cleanSignature.length !== 64) {
-      console.warn(`Invalid signature format length: ${cleanSignature.length} (expected 64)`);
+      console.warn(
+        `Invalid signature format length: ${cleanSignature.length} (expected 64)`,
+      );
       return false;
     }
 
@@ -38,8 +40,12 @@ async function verifySignature(
     );
 
     if (!isValid) {
-      console.warn("Signature verification failed. Potential mismatch between LEMON_SQUEEZY_WEBHOOK_SECRET and the webhook secret configured in Lemon Squeezy dashboard.");
-      console.log(`Diagnostics: secret_len=${secret.length}, body_len=${bodyText.length}, signature_len=${signature.length}`);
+      console.warn(
+        "Signature verification failed. Potential mismatch between LEMON_SQUEEZY_WEBHOOK_SECRET and the webhook secret configured in Lemon Squeezy dashboard.",
+      );
+      console.log(
+        `Diagnostics: secret_len=${secret.length}, body_len=${bodyText.length}, signature_len=${signature.length}`,
+      );
     }
 
     return isValid;

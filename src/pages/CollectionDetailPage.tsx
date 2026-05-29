@@ -29,7 +29,9 @@ export default function CollectionDetailPage() {
   } = useCollectionDetail(id);
 
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
-  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(null);
+  const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(
+    null,
+  );
   const [videoToRemove, setVideoToRemove] = useState<Video | null>(null);
 
   // Actually, let's use the renameCollection from useCollections if needed,

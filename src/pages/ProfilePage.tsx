@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useMeta } from "@/hooks/useMeta";
-import { useSubscription } from "@/hooks/useSubscription";
+import { getStatusDisplayInfo, useSubscription } from "@/hooks/useSubscription";
 import { useTitle } from "@/hooks/useTitle";
 
 export default function ProfilePage() {
@@ -24,6 +24,7 @@ export default function ProfilePage() {
   });
   const { session, signOut, updateProfile } = useAuth();
   const { status, isPro, loading: subLoading } = useSubscription();
+  const statusInfo = getStatusDisplayInfo(status);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
   const user = session?.user;
@@ -72,7 +73,7 @@ export default function ProfilePage() {
         <Card>
           <CardContent>
             <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16 border-2 border-primary/20">
+              <Avatar className="h-16 w-16 border-2 border-primary/20 bg-primary">
                 <AvatarImage
                   src={
                     user?.user_metadata?.avatar_url ||
@@ -80,7 +81,7 @@ export default function ProfilePage() {
                   }
                   alt={currentDisplayName || "User"}
                 />
-                <AvatarFallback className="text-xl bg-primary/10 text-primary">
+                <AvatarFallback className="text-xl bg-primary text-primary-foreground font-semibold">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -132,13 +133,7 @@ export default function ProfilePage() {
         </Card>
 
         {/* Billing & Subscription */}
-        <Card
-          className={
-            isPro
-              ? "border-primary/20 bg-linear-to-br from-background via-primary/5 to-background"
-              : ""
-          }
-        >
+        <Card className={isPro ? "border-primary/20" : ""}>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -148,9 +143,13 @@ export default function ProfilePage() {
                 </CardDescription>
               </div>
               {isPro && (
-                <div className="flex items-center gap-1 bg-primary/10 border border-primary/20 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider animate-pulse">
-                  <Sparkles className="size-3.5 fill-primary" />
-                  Pro Active
+                <div
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${statusInfo.badgeClass}`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${statusInfo.dotClass}`}
+                  />
+                  {statusInfo.label}
                 </div>
               )}
             </div>
@@ -167,10 +166,7 @@ export default function ProfilePage() {
                   <div>
                     <p className="text-sm font-semibold">Pocketed Pro Member</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Status:{" "}
-                      <span className="capitalize font-medium text-foreground">
-                        {status}
-                      </span>
+                      {statusInfo.description}
                     </p>
                   </div>
                   <Button
@@ -188,6 +184,26 @@ export default function ProfilePage() {
                   </Button>
                 </div>
               </div>
+            ) : status === "expired" ? (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-muted/40 p-4 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold">
+                      Subscription Expired
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {statusInfo.description}
+                    </p>
+                  </div>
+                  <Button
+                    onClick={() => setIsUpgradeModalOpen(true)}
+                    className="sm:w-auto h-10 cursor-pointer"
+                  >
+                    <Sparkles className="mr-2 size-4" />
+                    Renew Subscription
+                  </Button>
+                </div>
+              </div>
             ) : (
               <div className="space-y-4">
                 <div className="rounded-xl bg-muted/40 p-4 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -200,9 +216,8 @@ export default function ProfilePage() {
                   </div>
                   <Button
                     onClick={() => setIsUpgradeModalOpen(true)}
-                    className="sm:w-auto h-10 cursor-pointer"
+                    className="sm:w-auto cursor-pointer"
                   >
-                    <Sparkles className="mr-2 size-4 fill-white animate-bounce" />
                     Upgrade to Pro
                   </Button>
                 </div>

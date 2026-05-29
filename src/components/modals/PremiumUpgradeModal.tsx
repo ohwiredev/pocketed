@@ -1,4 +1,4 @@
-import { Check, Loader2, Sparkles } from "lucide-react";
+import { ArrowUp, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,19 +16,14 @@ interface PremiumUpgradeModalProps {
   triggerSource?: "videos" | "collections";
 }
 
-const proFeatures = [
-  "Unlimited video saves (remove 25-video limit)",
-  "Unlimited folders & collections (remove 3-collection limit)",
-  "AI auto tagging & smart search",
-  "Priority metadata fetching",
-  "No ads & early access to new features",
-];
-
 export default function PremiumUpgradeModal({
   isOpen,
   onClose,
   triggerSource = "videos",
 }: PremiumUpgradeModalProps) {
+  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "annual">(
+    "annual",
+  );
   const [loadingVariant, setLoadingVariant] = useState<
     "monthly" | "annual" | null
   >(null);
@@ -98,44 +93,123 @@ export default function PremiumUpgradeModal({
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="sm:max-w-lg p-0 overflow-hidden border border-primary/20 bg-background/95 backdrop-blur-md">
-        {/* Glowing Header Gradient */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-primary via-violet-500 to-primary animate-pulse" />
-
-        <div className="p-6 pt-8 space-y-6">
-          <ResponsiveModalHeader className="text-center space-y-2">
-            <div className="mx-auto size-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 mb-2">
-              <Sparkles className="size-6 text-primary" />
-            </div>
-            <ResponsiveModalTitle className="font-serif text-3xl tracking-tight text-foreground">
-              {isSavingLimit
-                ? "Unlock Unlimited Saves"
-                : "Organize Without Limits"}
+      <ResponsiveModalContent className="sm:max-w-[420px] p-0 overflow-hidden border border-border/80 bg-background/98 backdrop-blur-md shadow-2xl rounded-2xl">
+        <div className="p-8 space-y-6">
+          <ResponsiveModalHeader className="text-center space-y-3">
+            <ResponsiveModalTitle className="text-3xl font-extrabold tracking-tight text-foreground text-center">
+              Unlock all Features
             </ResponsiveModalTitle>
-            <ResponsiveModalDescription className="text-sm text-muted-foreground max-w-sm mx-auto">
-              {isSavingLimit
-                ? "You've saved 25 videos! Upgrade to Pocketed Pro to keep building your ultimate library."
-                : "Free plans support up to 3 folders. Upgrade to Pro for unlimited custom collections."}
-            </ResponsiveModalDescription>
+            <div className="space-y-1">
+              <h3 className="font-bold text-lg text-foreground">
+                Pro Personal
+              </h3>
+              <ResponsiveModalDescription className="text-sm text-muted-foreground">
+                {isSavingLimit
+                  ? "Unlock unlimited video saves and custom folders"
+                  : "Enjoy all exclusive features without limitations"}
+              </ResponsiveModalDescription>
+            </div>
           </ResponsiveModalHeader>
 
-          {/* Features Checklist */}
-          <div className="bg-muted/40 border rounded-2xl p-4 space-y-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              What's Included in Pocketed Pro
-            </h4>
-            <ul className="space-y-2.5">
-              {proFeatures.map((feature) => (
-                <li key={feature} className="flex items-start gap-3">
-                  <div className="shrink-0 mt-0.5 size-4 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                    <Check className="size-2.5 text-primary" strokeWidth={3} />
+          {/* Pricing Options */}
+          <div className="space-y-3">
+            {/* Annual Plan Card */}
+            <button
+              type="button"
+              onClick={() => setSelectedPlan("annual")}
+              className={`w-full relative flex items-center justify-between p-4 rounded-xl border-2 text-left transition-all duration-200 cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                selectedPlan === "annual"
+                  ? "border-black dark:border-white bg-secondary/5"
+                  : "border-border/80 bg-card hover:bg-muted/10"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                {/* Custom Radio Button */}
+                <div
+                  className={`size-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                    selectedPlan === "annual"
+                      ? "border-black bg-black dark:border-white dark:bg-white"
+                      : "border-border bg-transparent"
+                  }`}
+                >
+                  {selectedPlan === "annual" && (
+                    <div className="size-1.5 rounded-full bg-background" />
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-foreground text-sm sm:text-base">
+                      Annual Plan
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] font-bold text-secondary border border-secondary/20">
+                      Save 35%
+                    </span>
                   </div>
-                  <span className="text-sm font-medium text-foreground/90">
-                    {feature}
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    $3.25/month, billed annually
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <div className="flex items-baseline justify-end gap-0.5">
+                  <span className="text-xl sm:text-2xl font-extrabold text-foreground">
+                    $39.00
                   </span>
-                </li>
-              ))}
-            </ul>
+                  <span className="text-xs text-muted-foreground">/yr</span>
+                </div>
+              </div>
+            </button>
+
+            {/* Monthly Plan Card */}
+            <button
+              type="button"
+              onClick={() => setSelectedPlan("monthly")}
+              className={`w-full relative flex items-center justify-between p-4 rounded-xl border-2 text-left transition-all duration-200 cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                selectedPlan === "monthly"
+                  ? "border-black dark:border-white bg-secondary/5"
+                  : "border-border/80 bg-card hover:bg-muted/10"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                {/* Custom Radio Button */}
+                <div
+                  className={`size-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                    selectedPlan === "monthly"
+                      ? "border-black bg-black dark:border-white dark:bg-white"
+                      : "border-border bg-transparent"
+                  }`}
+                >
+                  {selectedPlan === "monthly" && (
+                    <div className="size-1.5 rounded-full bg-background" />
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-foreground text-sm sm:text-base">
+                      Monthly Plan
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary border border-primary/20">
+                      14-Day Trial
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Start free, cancel anytime
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <div className="flex items-baseline justify-end gap-0.5">
+                  <span className="text-xl sm:text-2xl font-extrabold text-foreground">
+                    $4.99
+                  </span>
+                  <span className="text-xs text-muted-foreground">/mo</span>
+                </div>
+              </div>
+            </button>
           </div>
 
           {/* Error Message */}
@@ -145,81 +219,29 @@ export default function PremiumUpgradeModal({
             </p>
           )}
 
-          {/* Pricing Options */}
-          <div className="grid sm:grid-cols-2 gap-4">
-            {/* Monthly Card */}
-            <div className="relative rounded-2xl border border-border bg-card p-5 flex flex-col justify-between hover:border-primary/40 transition-colors">
-              <div className="absolute top-3 right-3 rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                14-Day Trial
-              </div>
-              <div className="space-y-1">
-                <span className="text-sm text-muted-foreground font-medium">
-                  Monthly Plan
-                </span>
-                <div className="flex items-baseline gap-0.5">
-                  <span className="text-3xl font-bold text-foreground">
-                    $4.99
-                  </span>
-                  <span className="text-xs text-muted-foreground">/mo</span>
-                </div>
-                <p className="text-xs text-muted-foreground pt-1">
-                  Start with a 14-day free trial. Cancel anytime.
-                </p>
-              </div>
-              <Button
-                onClick={() => handleSubscribe("monthly")}
-                disabled={loadingVariant !== null}
-                className="w-full mt-4 h-10 cursor-pointer"
-              >
-                {loadingVariant === "monthly" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  "Try 14 days free"
-                )}
-              </Button>
-            </div>
-
-            {/* Annual Card */}
-            <div className="relative rounded-2xl border-2 border-primary/30 bg-card p-5 flex flex-col justify-between hover:border-primary/60 transition-colors shadow-sm shadow-primary/5">
-              <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-white tracking-wide uppercase">
-                Save 35%
-              </div>
-              <div className="space-y-1 mt-1">
-                <span className="text-sm text-muted-foreground font-medium">
-                  Annual Plan
-                </span>
-                <div className="flex items-baseline gap-0.5">
-                  <span className="text-3xl font-bold text-foreground">
-                    $39.00
-                  </span>
-                  <span className="text-xs text-muted-foreground">/yr</span>
-                </div>
-                <p className="text-xs text-muted-foreground pt-1">
-                  Equivalent to just $3.25/month. billed yearly.
-                </p>
-              </div>
-              <Button
-                onClick={() => handleSubscribe("annual")}
-                disabled={loadingVariant !== null}
-                variant="outline"
-                className="w-full mt-4 h-10 border-primary/30 text-primary hover:bg-primary/5 cursor-pointer"
-              >
-                {loadingVariant === "annual" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  "Subscribe Annual"
-                )}
-              </Button>
-            </div>
-          </div>
-
-          <div className="text-center">
-            <button
-              onClick={onClose}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          {/* Action Button */}
+          <div>
+            <Button
+              onClick={() => handleSubscribe(selectedPlan)}
+              disabled={loadingVariant !== null}
+              className="w-full transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.98] text-sm flex items-center justify-center gap-2"
             >
-              Maybe later, keep free version
-            </button>
+              {loadingVariant !== null ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Redirecting...</span>
+                </>
+              ) : (
+                <>
+                  <ArrowUp className="size-4" strokeWidth={2.5} />
+                  <span>
+                    {selectedPlan === "monthly"
+                      ? "Start 14-Day Free Trial"
+                      : "Upgrade to Pro Personal"}
+                  </span>
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </ResponsiveModalContent>

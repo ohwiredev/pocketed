@@ -18,7 +18,7 @@ export default function Header() {
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-3 pl-2">
-            <Avatar className="h-9 w-9 border border-primary/20">
+            <Avatar className="h-9 w-9 border border-primary/20 bg-primary">
               <AvatarImage
                 src={
                   user?.user_metadata?.avatar_url ||
@@ -26,7 +26,7 @@ export default function Header() {
                 }
                 alt={userName}
               />
-              <AvatarFallback className="bg-primary/10 text-primary uppercase text-xs">
+              <AvatarFallback className="bg-primary text-primary-foreground uppercase text-xs font-semibold">
                 {user?.email?.substring(0, 2) || "U"}
               </AvatarFallback>
             </Avatar>

@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./useAuth";
 
+export type SubscriptionStatus =
+  | "inactive"
+  | "active"
+  | "on_trial"
+  | "cancelled"
+  | "expired";
+
 export function useSubscription() {
   const { session } = useAuth();
   const [status, setStatus] = useState<string>("inactive");
@@ -77,4 +84,54 @@ export function useSubscription() {
     isPro,
     loading,
   };
+}
+
+export interface StatusDisplayInfo {
+  label: string;
+  description: string;
+  dotClass: string;
+  badgeClass: string;
+}
+
+const statusDisplayMap: Record<string, StatusDisplayInfo> = {
+  active: {
+    label: "Active",
+    description: "Your Pro subscription is active.",
+    dotClass: "bg-green-500",
+    badgeClass:
+      "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800",
+  },
+  on_trial: {
+    label: "Trial",
+    description: "You're currently on a free trial.",
+    dotClass: "bg-primary",
+    badgeClass: "bg-primary/10 text-primary border-primary/20",
+  },
+  cancelled: {
+    label: "Cancelled",
+    description:
+      "Your subscription has been cancelled. You'll retain Pro access until the end of your billing period.",
+    dotClass: "bg-amber-500",
+    badgeClass:
+      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800",
+  },
+  expired: {
+    label: "Expired",
+    description: "Your subscription has expired. Renew to regain Pro access.",
+    dotClass: "bg-red-500",
+    badgeClass:
+      "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800",
+  },
+};
+
+export function getStatusDisplayInfo(status: string): StatusDisplayInfo {
+  return (
+    statusDisplayMap[status] || {
+      label: "Free",
+      description:
+        "Save up to 25 videos and create up to 3 custom collections.",
+      dotClass: "bg-muted-foreground",
+      badgeClass: "bg-muted/30 text-muted-foreground border-border",
+    }
+  );
 }
