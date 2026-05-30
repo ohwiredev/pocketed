@@ -10,6 +10,7 @@ import EditNoteModal from "@/components/modals/EditNoteModal";
 import EditTagsModal from "@/components/modals/EditTagsModal";
 import SaveSheet from "@/components/SaveSheet";
 import VideoCard from "@/components/VideoCard";
+
 import { useAuth } from "@/hooks/useAuth";
 import { useMeta } from "@/hooks/useMeta";
 import { useTitle } from "@/hooks/useTitle";
@@ -72,7 +73,7 @@ export default function HomePage() {
       activePlatform === "all" || video.platform === activePlatform;
 
     // AND logic for tags
-    const matchesTags =
+    const matchesManualTags =
       activeTags.length === 0 ||
       activeTags.every((tag) => video.tags?.includes(tag));
 
@@ -85,7 +86,7 @@ export default function HomePage() {
       video.tags?.some((tag) => tag.toLowerCase().includes(query)) ||
       video.notes?.toLowerCase().includes(query);
 
-    return matchesPlatform && matchesTags && matchesSearch;
+    return matchesPlatform && matchesManualTags && matchesSearch;
   });
 
   const clearAllFilters = useCallback(() => {
@@ -107,21 +108,18 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen relative">
-      {/* Welcome Hero (scrolls away) */}
-      <section className="container mx-auto max-w-7xl px-4 md:px-8 pt-8">
-        <div className="mb-6 mt-4 flex flex-col items-center text-center">
-          <h1 className="mb-2 font-serif text-3xl font-bold tracking-tight md:text-4xl">
-            Welcome back, {userName}!
+      {/* Compact Welcome Bar */}
+      <section className="container mx-auto max-w-7xl px-4 md:px-8 pt-6 pb-2">
+        <div className="flex items-center justify-between">
+          <h1 className="font-serif text-xl font-bold tracking-tight text-foreground md:text-2xl">
+            Welcome back, {userName}
           </h1>
-          <p className="text-sm text-foreground/60 max-w-md">
-            You've pocketed{" "}
-            <span className="font-bold text-foreground">
-              {videoCount} videos
-            </span>{" "}
-            so far. What would you like to watch today?
-          </p>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-xs font-semibold text-primary">
+            {videoCount} videos
+          </span>
         </div>
       </section>
+
 
       {/* Sticky Filter Bar */}
       <FilterBar
@@ -139,22 +137,22 @@ export default function HomePage() {
       />
 
       {/* Video Feed */}
-      <section className="container mx-auto max-w-7xl px-4 md:px-8 mt-6 pb-8">
+      <section className="container mx-auto max-w-7xl px-4 md:px-8 mt-4 pb-4">
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <div className="flex justify-center py-16">
+            <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-primary border-t-transparent" />
           </div>
         ) : filteredVideos.length > 0 ? (
-          <div className="columns-1 gap-6 sm:columns-2 lg:columns-3 xl:columns-4">
+          <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4">
             <AnimatePresence mode="popLayout">
               {filteredVideos.map((video) => (
                 <motion.div
                   key={video.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
                 >
                   <VideoCard
                     video={video}
@@ -169,28 +167,28 @@ export default function HomePage() {
             </AnimatePresence>
           </div>
         ) : (
-          /* Enhanced Empty State */
+          /* Empty State */
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-20 text-center"
+            className="flex flex-col items-center justify-center py-16 text-center"
           >
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-foreground/4">
-              <PackageOpen className="size-7 text-foreground/30" />
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground/4">
+              <PackageOpen className="size-6 text-foreground/25" />
             </div>
-            <p className="text-base font-medium text-foreground/60 mb-1">
+            <p className="text-sm font-medium text-foreground/55 mb-1">
               {hasActiveFilters
                 ? "No videos match your filters"
                 : "You haven't pocketed any videos yet."}
             </p>
             {hasActiveFilters && (
               <>
-                <p className="text-sm text-foreground/40 mb-4 max-w-sm">
+                <p className="text-xs text-foreground/35 mb-3 max-w-xs">
                   Try removing some filters or searching for something else.
                 </p>
                 <button
                   onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15 transition-colors cursor-pointer"
                 >
                   Clear all filters
                 </button>
