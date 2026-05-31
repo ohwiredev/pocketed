@@ -18,14 +18,13 @@ automated tagging.
 
 ## 🚀 Features
 
-- **Multi-Platform Support**: Save videos from TikTok, Instagram, and YouTube
-  effortlessly.
-- **AI-Powered Search**: Don't just search by title search by content, context,
-  and mood.
-- **Auto Tagging**: Let our AI categorize your videos so you don't have to.
-- **Instant Retrieval**: A lightning fast interface built with React 19 and
-  Vite.
-- **Premium Design**: A beautiful, responsive UI crafted with Tailwind CSS 4.
+- **Multi-Platform Support**: Save videos from TikTok, Instagram, and YouTube effortlessly.
+- **AI Auto-Categorization**: Automatically classifies saved videos into your custom categories using Google Gemini (`gemini-3.1-flash-lite`) via system instructions.
+- **Category System**: Organize your video library with a single-category classification structure. Create, rename, delete, and filter videos by categories.
+- **Bulk Video Actions**: Multi-select video cards in your library to delete them in bulk, with built-in delete confirmation dialogs.
+- **AI-Powered Search**: Don't just search by title—search by content, context, and mood.
+- **Instant Retrieval**: A lightning-fast interface built with React 19 and Vite.
+- **Premium Design**: A beautiful, responsive UI crafted with Tailwind CSS.
 
 ## 📦 Getting Started
 
