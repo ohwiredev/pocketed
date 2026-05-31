@@ -10,16 +10,29 @@ import {
   Trash2,
   Video as VideoIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import instagramIcon from "@/assets/icons/instagram-icon.svg";
-import tiktokIcon from "@/assets/icons/tiktok-icon-dark.svg";
+import tiktokIcon from "@/assets/icons/tiktok-icon-light.svg";
 import youtubeIcon from "@/assets/icons/youtube.svg";
 import DeleteConfirmationModal from "@/components/modals/DeleteConfirmationModal";
 import { useCategories } from "@/hooks/useCategories";
 import { useMeta } from "@/hooks/useMeta";
 import { useTitle } from "@/hooks/useTitle";
 import { useVideos } from "@/hooks/useVideos";
+
+function PlatformIcon({ platform }: { platform: string }) {
+  switch (platform) {
+    case "youtube":
+      return <img src={youtubeIcon} alt="YouTube" className="size-4" />;
+    case "instagram":
+      return <img src={instagramIcon} alt="Instagram" className="size-4" />;
+    case "tiktok":
+      return <img src={tiktokIcon} alt="TikTok" className="size-4" />;
+    default:
+      return <VideoIcon className="size-4" />;
+  }
+}
 
 export default function VideoDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,6 +55,7 @@ export default function VideoDetailPage() {
       : "View video details, categories, and notes in your Pocketed library.",
   });
 
+  const [prevVideoId, setPrevVideoId] = useState<string | undefined>(undefined);
   const [notesText, setNotesText] = useState("");
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
@@ -49,12 +63,11 @@ export default function VideoDetailPage() {
   );
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  // Sync state with SWR loaded video data
-  useEffect(() => {
-    if (video) {
-      setNotesText(video.notes || "");
-    }
-  }, [video]);
+  // Sync state with SWR loaded video data during render when video changes
+  if (video && video.id !== prevVideoId) {
+    setPrevVideoId(video.id);
+    setNotesText(video.notes || "");
+  }
 
   if (loading && !video) {
     return (
@@ -84,19 +97,6 @@ export default function VideoDetailPage() {
       </main>
     );
   }
-
-  const PlatformIcon = () => {
-    switch (video.platform) {
-      case "youtube":
-        return <img src={youtubeIcon} alt="YouTube" className="size-4" />;
-      case "instagram":
-        return <img src={instagramIcon} alt="Instagram" className="size-4" />;
-      case "tiktok":
-        return <img src={tiktokIcon} alt="TikTok" className="size-4" />;
-      default:
-        return <VideoIcon className="size-4" />;
-    }
-  };
 
   const handleSaveNotes = async () => {
     setIsSavingNotes(true);
@@ -185,6 +185,7 @@ export default function VideoDetailPage() {
 
           {/* Danger Zone: Delete Video */}
           <button
+            type="button"
             onClick={() => setIsDeleteModalOpen(true)}
             className="flex items-center justify-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/5 text-destructive py-3 px-6 text-sm font-semibold hover:bg-destructive/10 transition-all cursor-pointer"
           >
@@ -199,7 +200,7 @@ export default function VideoDetailPage() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="flex items-center gap-1.5 rounded-md bg-foreground/5 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-foreground/75">
-                <PlatformIcon />
+                <PlatformIcon platform={video.platform} />
                 {video.platform}
               </div>
               {video.author && (
@@ -209,7 +210,7 @@ export default function VideoDetailPage() {
               )}
             </div>
 
-            <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground md:text-3xl leading-tight mb-3">
+            <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground md:text-3xl leading-tight mb-3 line-clamp-3">
               {video.title}
             </h1>
 
@@ -269,6 +270,7 @@ export default function VideoDetailPage() {
             />
 
             <button
+              type="button"
               onClick={handleSaveNotes}
               disabled={isSavingNotes || video.notes === notesText}
               className="mt-1 self-start rounded-full bg-foreground/5 hover:bg-primary/10 hover:text-primary text-foreground/80 px-4 py-2 text-xs font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
