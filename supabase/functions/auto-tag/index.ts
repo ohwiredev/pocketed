@@ -6,8 +6,6 @@ import { corsHeaders } from "../_shared/cors.ts";
 const GEMINI_MODEL = "gemini-3.1-flash-lite";
 const GEMINI_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
-const _MAX_TAGS = 3;
-const _MIN_TAGS = 2;
 
 // ── Supabase setup ──────────────────────────────────────────────────
 
@@ -54,18 +52,18 @@ async function generateCategory(
           role: "user",
           parts: [
             {
-              text: `You are categorizing a saved video for a personal library app.
-Video title: "${title}"
-Platform: ${platform || "unknown"}
-
-Classify this video into EXACTLY ONE of the following categories:
-${categoryOptions}
-
-Return ONLY the ID of the chosen category as a plain string, nothing else. If none fit well, pick the closest one or "Other" if available.`,
+              text: `Available Categories:\n${categoryOptions}\n\nVideo to classify:\nTitle: "${title}"\nPlatform: ${platform || "unknown"}`,
             },
           ],
         },
       ],
+      systemInstruction: {
+        parts: [
+          {
+            text: "You are a precise classifier for a personal video library. Given a video's title, platform, and a list of categories with their IDs, select the single best category and output ONLY its corresponding ID as plain text. Do not include quotes, markdown formatting, introductory or explanatory text. If none of the categories fit well, choose 'Other' or the closest possible match.",
+          },
+        ],
+      },
       generationConfig: {
         responseMimeType: "text/plain",
         temperature: 0.1,
