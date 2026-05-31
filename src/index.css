@@ -118,7 +118,9 @@
 
   /* Bottom navigation selection-mode hide transition */
   nav[aria-label="Bottom Navigation"] {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-in-out;
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.25s ease-in-out;
   }
 
   body.selection-mode-active nav[aria-label="Bottom Navigation"] {
@@ -127,4 +129,3 @@
     transform: translate(-50%, 40px) scale(0.95);
   }
 }
-

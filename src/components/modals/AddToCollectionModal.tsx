@@ -1,5 +1,5 @@
 import { Loader2, Plus, Search } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,32 +41,54 @@ export default function AddToCollectionModal({
   const [newCollectionName, setNewCollectionName] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  const checkExistingCollections = useCallback(async () => {
-    if (!video) return;
-    setCheckingExisting(true);
-    try {
-      const { data, error } = await supabase
-        .from("collection_videos")
-        .select("collection_id")
-        .eq("video_id", video.id);
+  const [prevIsOpen, setPrevIsOpen] = useState(false);
+  const [prevVideoId, setPrevVideoId] = useState<string | null>(null);
 
-      if (error) throw error;
-      setExistingCollectionIds(data.map((row) => row.collection_id));
-    } catch (error) {
-      console.error("Failed to check existing collections:", error);
-    } finally {
-      setCheckingExisting(false);
-    }
-  }, [video]);
+  // Sync / Reset state during render when modal opens or video changes
+  if (isOpen && (!prevIsOpen || (video && video.id !== prevVideoId))) {
+    setPrevIsOpen(true);
+    setPrevVideoId(video ? video.id : null);
+    setSearchQuery("");
+    setShowCreateForm(false);
+    setNewCollectionName("");
+    setExistingCollectionIds([]);
+    setCheckingExisting(true);
+  } else if (!isOpen && prevIsOpen) {
+    setPrevIsOpen(false);
+    setPrevVideoId(null);
+  }
 
   useEffect(() => {
-    if (isOpen && video) {
-      checkExistingCollections();
-      setSearchQuery("");
-      setShowCreateForm(false);
-      setNewCollectionName("");
+    if (!isOpen || !video) return;
+
+    const videoId = video.id;
+    let active = true;
+
+    async function fetchExisting() {
+      try {
+        const { data, error } = await supabase
+          .from("collection_videos")
+          .select("collection_id")
+          .eq("video_id", videoId);
+
+        if (!active) return;
+        if (error) throw error;
+        setExistingCollectionIds(data.map((row) => row.collection_id));
+      } catch (error) {
+        console.error("Failed to check existing collections:", error);
+      } finally {
+        if (active) {
+          setCheckingExisting(false);
+        }
+      }
     }
-  }, [isOpen, video, checkExistingCollections]);
+
+    fetchExisting();
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, video]);
 
   const handleAddToCollection = async (collectionId: string) => {
     if (!video) return;
@@ -131,6 +153,12 @@ export default function AddToCollectionModal({
 
   const isLoading = collectionsLoading || checkingExisting;
 
+  const truncatedTitle = video?.title ? video.title.split("#")[0].trim() : "";
+  const displayTitle =
+    truncatedTitle.length > 60
+      ? `${truncatedTitle.slice(0, 60)}...`
+      : truncatedTitle;
+
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
       <ResponsiveModalContent className="sm:max-w-md max-h-[92dvh] flex flex-col p-0">
@@ -138,8 +166,8 @@ export default function AddToCollectionModal({
           <ResponsiveModalTitle className="font-serif text-2xl">
             Add to Collection
           </ResponsiveModalTitle>
-          <ResponsiveModalDescription>
-            Choose a collection to add "{video?.title}" to.
+          <ResponsiveModalDescription title={video?.title || undefined}>
+            Choose a collection to add "{displayTitle}" to.
           </ResponsiveModalDescription>
           {!showCreateForm && (
             <div className="relative mt-4">
