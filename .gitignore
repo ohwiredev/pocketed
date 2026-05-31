@@ -31,3 +31,9 @@ dist-ssr
 *.sw?
 
 dev-dist
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

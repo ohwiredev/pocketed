@@ -5,6 +5,8 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 function checkRequiredEnv(): Plugin {
   const required = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
   return {
@@ -94,6 +96,7 @@ export default defineConfig({
         enabled: true,
       },
     }),
+    cloudflare()
   ],
   resolve: {
     alias: {
