@@ -148,62 +148,6 @@ async function getOEmbedMetadata(
 
   return await response.json();
 }
-async function uploadThumbnailToStorage(
-  // biome-ignore lint/suspicious/noExplicitAny: Supabase client
-  supabaseClient: any,
-  userId: string,
-  remoteThumbnailUrl: string,
-): Promise<string> {
-  if (!remoteThumbnailUrl?.startsWith("http")) {
-    return remoteThumbnailUrl;
-  }
-
-  try {
-    const response = await fetch(remoteThumbnailUrl, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      },
-    });
-
-    if (!response.ok) {
-      console.warn(`Failed to fetch remote thumbnail: ${response.statusText}`);
-      return remoteThumbnailUrl;
-    }
-
-    const contentType = response.headers.get("content-type") || "image/jpeg";
-    const arrayBuffer = await response.arrayBuffer();
-
-    let ext = "jpg";
-    if (contentType.includes("png")) ext = "png";
-    else if (contentType.includes("webp")) ext = "webp";
-    else if (contentType.includes("gif")) ext = "gif";
-
-    const filename = `${userId}/${crypto.randomUUID()}.${ext}`;
-
-    const { error: uploadError } = await supabaseClient.storage
-      .from("thumbnails")
-      .upload(filename, arrayBuffer, {
-        contentType,
-        upsert: true,
-      });
-
-    if (uploadError) {
-      console.error("Storage upload failed:", uploadError);
-      return remoteThumbnailUrl;
-    }
-
-    const {
-      data: { publicUrl },
-    } = supabaseClient.storage.from("thumbnails").getPublicUrl(filename);
-
-    // Replace internal docker network URL with public-facing URL in local development
-    return publicUrl.replace("http://kong:8000", "http://127.0.0.1:54321");
-  } catch (err) {
-    console.error("Error downloading/uploading thumbnail to Storage:", err);
-    return remoteThumbnailUrl;
-  }
-}
 
 // ── Handler ─────────────────────────────────────────────────────────
 
@@ -261,7 +205,7 @@ Deno.serve(async (req) => {
 
   // ── Fetch metadata ─────────────────────────────────────────────
 
-  let meta;
+  let meta: any;
 
   try {
     if (platform === "instagram") {
@@ -335,19 +279,6 @@ Deno.serve(async (req) => {
         },
       );
     }
-  }
-
-  // ── Upload thumbnail to Supabase Storage (Only for Instagram & TikTok) ──
-  if (
-    user &&
-    meta.thumbnail_url &&
-    (platform === "instagram" || platform === "tiktok")
-  ) {
-    meta.thumbnail_url = await uploadThumbnailToStorage(
-      supabase,
-      user.id,
-      meta.thumbnail_url,
-    );
   }
 
   const { data: video, error } = await supabase

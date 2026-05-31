@@ -38,9 +38,12 @@ export default function FilterChips({
       {/* Tag Filters (Primary) */}
       <div className="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-1">
         <button
+          type="button"
           onClick={() => {
             // If clicking All, clear all tag filters
-            activeTags.forEach((t) => onToggleTag(t));
+            activeTags.forEach((t) => {
+              onToggleTag(t);
+            });
           }}
           className={`flex-none inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-all ${
             activeTags.length === 0
@@ -54,6 +57,7 @@ export default function FilterChips({
           const isActive = activeTags.includes(label);
           return (
             <button
+              type="button"
               key={label}
               onClick={() => onToggleTag(label)}
               className={`flex-none inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-all ${
@@ -72,6 +76,7 @@ export default function FilterChips({
       <div className="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-2">
         {populatedPlatforms.map(({ value, label, icon }) => (
           <button
+            type="button"
             key={value}
             onClick={() => onSelectPlatform(value)}
             className={`flex-none inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all ${

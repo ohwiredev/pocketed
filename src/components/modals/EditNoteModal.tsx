@@ -73,11 +73,15 @@ export default function EditNoteModal({
               {video.title.split("#")[0].trim()}
             </p>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-foreground/40 uppercase tracking-wider ml-1">
+              <label
+                htmlFor="edit-note-textarea"
+                className="text-xs font-semibold text-foreground/40 uppercase tracking-wider ml-1"
+              >
                 Note
               </label>
               <div className="relative">
                 <textarea
+                  id="edit-note-textarea"
                   placeholder="Why did you save this video?"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

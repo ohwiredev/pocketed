@@ -111,10 +111,19 @@ export default function AddVideosModal({
           ) : (
             <div className="space-y-1">
               {filteredVideos.map((video) => (
+                /* biome-ignore lint/a11y/useSemanticElements: list item containing checkbox cannot be a semantic button */
                 <div
                   key={video.id}
-                  className="flex items-center space-x-3 rounded-lg p-2 hover:bg-muted transition-colors cursor-pointer min-h-[64px]"
+                  className="flex items-center space-x-3 rounded-lg p-2 hover:bg-muted transition-colors cursor-pointer min-h-[64px] focus-visible:outline-none focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => handleToggle(video.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleToggle(video.id);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
                 >
                   <Checkbox
                     checked={selectedIds.includes(video.id)}

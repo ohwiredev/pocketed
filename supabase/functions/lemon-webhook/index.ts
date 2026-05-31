@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
   }
 
   // Parse payload
-  let payload;
+  let payload: any;
   try {
     payload = JSON.parse(bodyText);
   } catch {

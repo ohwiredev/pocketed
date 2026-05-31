@@ -129,6 +129,7 @@ export default function FilterBar({
             <div className="absolute inset-y-0 right-0 flex items-center gap-1.5 pr-2.5">
               {searchQuery ? (
                 <button
+                  type="button"
                   onClick={() => onSearchChange("")}
                   className="flex items-center justify-center rounded-md p-1 text-foreground/35 hover:text-foreground hover:bg-foreground/5 transition-all"
                   title="Clear search"
@@ -143,6 +144,7 @@ export default function FilterBar({
 
               {/* Mobile filter toggle */}
               <button
+                type="button"
                 onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
                 className={cn(
                   "flex md:hidden items-center justify-center rounded-lg p-1.5 transition-all",
@@ -173,6 +175,7 @@ export default function FilterBar({
                   const isActive = activePlatform === value;
                   return (
                     <button
+                      type="button"
                       key={value}
                       onClick={() => onSelectPlatform(value)}
                       className={cn(
@@ -212,6 +215,7 @@ export default function FilterBar({
                 {categories.length > 0 && (
                   <>
                     <button
+                      type="button"
                       onClick={() => onSelectCategory(null)}
                       className={cn(
                         "flex-none inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-200 cursor-pointer",
@@ -227,6 +231,7 @@ export default function FilterBar({
                       const isActive = activeCategory === id;
                       return (
                         <motion.button
+                          type="button"
                           key={id}
                           layout
                           onClick={() => onSelectCategory(isActive ? null : id)}
@@ -262,6 +267,7 @@ export default function FilterBar({
                 </AnimatePresence>
                 {hasActiveFilters && (
                   <button
+                    type="button"
                     onClick={clearAllFilters}
                     className="text-[10px] font-medium text-foreground/35 hover:text-destructive transition-colors cursor-pointer whitespace-nowrap"
                   >

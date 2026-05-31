@@ -242,6 +242,7 @@ export default function HomePage() {
                   Try removing some filters or searching for something else.
                 </p>
                 <button
+                  type="button"
                   onClick={clearAllFilters}
                   className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15 transition-colors cursor-pointer"
                 >

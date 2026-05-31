@@ -157,19 +157,20 @@ export default function VideoCard({
 
         {category && (
           <div className="flex items-center">
-            <span
+            <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onCategoryClick?.(category.id);
               }}
               className={cn(
-                "inline-flex items-center rounded-md bg-secondary/70 px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground",
+                "inline-flex items-center rounded-md bg-secondary/70 px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground border-none outline-none",
                 onCategoryClick &&
-                  "cursor-pointer hover:bg-secondary hover:shadow-xs",
+                  "cursor-pointer hover:bg-secondary hover:shadow-xs focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
               )}
             >
               {category.label}
-            </span>
+            </button>
           </div>
         )}
       </div>

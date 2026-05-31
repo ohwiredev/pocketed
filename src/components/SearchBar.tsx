@@ -25,6 +25,7 @@ export default function SearchBar({
       </div>
       {value && (
         <button
+          type="button"
           onClick={() => onChange?.("")}
           className="absolute inset-y-0 right-0 flex items-center pr-4 text-foreground/40 hover:text-foreground transition-colors"
           title="Clear search"

@@ -33,6 +33,7 @@ export default function Header() {
             <div className="hidden flex-col md:flex">
               <span className="text-xs font-bold leading-none">{userName}</span>
               <button
+                type="button"
                 onClick={signOut}
                 className="flex items-center gap-1 text-[10px] font-medium text-foreground/50 hover:text-destructive transition-colors mt-0.5"
               >

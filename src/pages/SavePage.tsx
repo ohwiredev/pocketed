@@ -415,10 +415,14 @@ export default function SavePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                      <label
+                        htmlFor="save-page-title"
+                        className="text-xs font-semibold uppercase tracking-wider text-foreground/60"
+                      >
                         Title
                       </label>
                       <Input
+                        id="save-page-title"
                         placeholder="Video title"
                         value={flowTitle}
                         onChange={(e) => setTitle(e.target.value)}
@@ -429,10 +433,14 @@ export default function SavePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                      <label
+                        htmlFor="save-page-category"
+                        className="text-xs font-semibold uppercase tracking-wider text-foreground/60"
+                      >
                         Category
                       </label>
                       <select
+                        id="save-page-category"
                         value={categoryId || ""}
                         onChange={(e) => updateCategory(e.target.value)}
                         className="w-full h-10 px-3 text-sm rounded-xl border bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary font-semibold"
@@ -449,10 +457,14 @@ export default function SavePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                      <label
+                        htmlFor="save-page-notes"
+                        className="text-xs font-semibold uppercase tracking-wider text-foreground/60"
+                      >
                         Notes (optional)
                       </label>
                       <textarea
+                        id="save-page-notes"
                         placeholder="Why did you save this?"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}

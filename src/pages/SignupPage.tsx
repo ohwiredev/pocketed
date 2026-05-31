@@ -95,6 +95,8 @@ export default function SignupPage() {
                 xmlns="http://www.w3.org/2000/svg"
                 className="size-4"
                 viewBox="0 0 256 262"
+                role="img"
+                aria-label="Google logo"
               >
                 <path
                   fill="#4285f4"

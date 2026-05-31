@@ -254,10 +254,14 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                    <label
+                      htmlFor="save-sheet-title"
+                      className="text-xs font-semibold uppercase tracking-wider text-foreground/60"
+                    >
                       Title
                     </label>
                     <Input
+                      id="save-sheet-title"
                       placeholder="Video title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
@@ -268,10 +272,14 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+                    <label
+                      htmlFor="save-sheet-category"
+                      className="text-xs font-semibold text-foreground/60 uppercase tracking-wider"
+                    >
                       Category
                     </label>
                     <select
+                      id="save-sheet-category"
                       value={categoryId || ""}
                       onChange={(e) => updateCategory(e.target.value)}
                       className="w-full h-10 px-3 text-sm rounded-xl border bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
@@ -288,10 +296,14 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+                    <label
+                      htmlFor="save-sheet-notes"
+                      className="text-xs font-semibold text-foreground/60 uppercase tracking-wider"
+                    >
                       Notes (optional)
                     </label>
                     <textarea
+                      id="save-sheet-notes"
                       placeholder="Why did you save this?"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}

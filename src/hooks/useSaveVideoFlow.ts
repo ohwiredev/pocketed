@@ -122,6 +122,24 @@ export function useSaveVideoFlow(): SaveFlowResult {
         setTitleState(newVideo.title || "");
 
         setState("success");
+
+        // Cache the thumbnail in Supabase Storage asynchronously
+        if (
+          newVideo.thumbnailUrl?.startsWith("http") &&
+          !newVideo.thumbnailUrl.includes(
+            "/storage/v1/object/public/thumbnails/",
+          )
+        ) {
+          uploadThumbnailFromClient(newVideo.id, newVideo.thumbnailUrl)
+            .then((cachedUrl) => {
+              setSavedVideo((prev) =>
+                prev ? { ...prev, thumbnailUrl: cachedUrl } : null,
+              );
+            })
+            .catch((err) => {
+              console.error("Failed to cache thumbnail on client:", err);
+            });
+        }
       } catch (err: unknown) {
         setErrorMsg(
           err instanceof Error ? err.message : "An unknown error occurred",
@@ -242,4 +260,63 @@ async function updateVideoTitleInDb(videoId: string, newTitle: string) {
     console.error(errorMsg);
     throw err;
   }
+}
+
+async function uploadThumbnailFromClient(
+  videoId: string,
+  remoteUrl: string,
+): Promise<string> {
+  let response: Response;
+  try {
+    // Try fetching via wsrv.nl proxy first to bypass CORS and blocks
+    const proxiedUrl = `https://images.weserv.nl/?url=${encodeURIComponent(remoteUrl)}`;
+    response = await fetch(proxiedUrl);
+    if (!response.ok)
+      throw new Error(`Proxy fetch failed with status: ${response.status}`);
+  } catch (err) {
+    console.warn("Proxy fetch failed, retrying direct fetch:", err);
+    // Fallback to direct fetch (e.g. for localhost or URLs that support CORS)
+    response = await fetch(remoteUrl);
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch remote image directly: ${response.statusText}`,
+      );
+    }
+  }
+  const blob = await response.blob();
+  const contentType = blob.type || "image/jpeg";
+
+  let ext = "jpg";
+  if (contentType.includes("png")) ext = "png";
+  else if (contentType.includes("webp")) ext = "webp";
+  else if (contentType.includes("gif")) ext = "gif";
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("User not authenticated");
+
+  const filename = `${user.id}/${crypto.randomUUID()}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("thumbnails")
+    .upload(filename, blob, {
+      contentType,
+      upsert: true,
+    });
+
+  if (uploadError) throw uploadError;
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from("thumbnails").getPublicUrl(filename);
+
+  const { error: updateError } = await supabase
+    .from("videos")
+    .update({ thumbnail_url: publicUrl })
+    .eq("id", videoId);
+
+  if (updateError) throw updateError;
+
+  return publicUrl;
 }
