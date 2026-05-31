@@ -6,8 +6,8 @@ import { corsHeaders } from "../_shared/cors.ts";
 const GEMINI_MODEL = "gemini-3.1-flash-lite";
 const GEMINI_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
-const MAX_TAGS = 3;
-const MIN_TAGS = 2;
+const _MAX_TAGS = 3;
+const _MIN_TAGS = 2;
 
 // ── Supabase setup ──────────────────────────────────────────────────
 
@@ -24,21 +24,26 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
-/**
- * Calls Gemini 2.5 Flash with structured JSON output to generate tags
- * for a video based on its title and platform.
- */
-async function generateTags(
+async function generateCategory(
   title: string,
   platform: string,
-): Promise<string[]> {
+  categories: { id: string; label: string }[],
+): Promise<string | null> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
 
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured");
   }
 
+  if (categories.length === 0) {
+    return null;
+  }
+
   const url = `${GEMINI_API_BASE}/${GEMINI_MODEL}:generateContent`;
+
+  const categoryOptions = categories
+    .map((c) => `- ${c.label} (ID: ${c.id})`)
+    .join("\n");
 
   const response = await fetch(url, {
     method: "POST",
@@ -49,24 +54,21 @@ async function generateTags(
           role: "user",
           parts: [
             {
-              text: `You are tagging a saved video for a personal library app.
+              text: `You are categorizing a saved video for a personal library app.
 Video title: "${title}"
 Platform: ${platform || "unknown"}
 
-Return ${MIN_TAGS}-${MAX_TAGS} short lowercase tags that describe this video.
-Mix of: topic, subtopic, mood or style, and useful search keywords. Do not include any platform names like TikTok, Instagram, YouTube.
-Example: ["fitness", "upper body", "no equipment", "beginner", "home workout"]`,
+Classify this video into EXACTLY ONE of the following categories:
+${categoryOptions}
+
+Return ONLY the ID of the chosen category as a plain string, nothing else. If none fit well, pick the closest one or "Other" if available.`,
             },
           ],
         },
       ],
       generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "ARRAY",
-          items: { type: "STRING" },
-        },
-        temperature: 0.3,
+        responseMimeType: "text/plain",
+        temperature: 0.1,
       },
     }),
   });
@@ -88,26 +90,17 @@ Example: ["fitness", "upper body", "no equipment", "beginner", "home workout"]`,
     throw new Error("No content in Gemini response");
   }
 
-  const parsed: unknown = JSON.parse(text);
+  const chosenId = String(text).trim();
 
-  if (!Array.isArray(parsed)) {
-    throw new Error("Gemini response is not an array");
+  // Validate the returned ID exists in our categories list
+  const validCategory = categories.find((c) => c.id === chosenId);
+  if (validCategory) {
+    return validCategory.id;
   }
 
-  // Sanitise: lowercase, trim, deduplicate, enforce limits
-  const tags = [
-    ...new Set(
-      (parsed as string[])
-        .map((t) => String(t).trim().toLowerCase())
-        .filter((t) => t.length > 0 && t.length <= 50),
-    ),
-  ].slice(0, MAX_TAGS);
-
-  if (tags.length < 1) {
-    throw new Error("Gemini returned no valid tags");
-  }
-
-  return tags;
+  // Fallback to 'Other' if Gemini returned invalid ID, or first category if 'Other' not found
+  const otherCat = categories.find((c) => c.label.toLowerCase() === "other");
+  return otherCat ? otherCat.id : categories[0].id;
 }
 
 // ── Handler ─────────────────────────────────────────────────────────
@@ -144,10 +137,6 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Missing or invalid title" }, 400);
     }
 
-    // ── Generate tags via Gemini ──────────────────────────────────
-    const tags = await generateTags(title, platform || "unknown");
-
-    // ── Persist tags in database ─────────────────────────────────
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const publishableKey = SUPABASE_PUBLISHABLE_KEYS?.default;
 
@@ -156,26 +145,56 @@ Deno.serve(async (req) => {
       throw new Error("Server misconfiguration");
     }
 
+    const authHeader = req.headers.get("Authorization");
     const supabase = createClient(supabaseUrl, publishableKey, {
-      global: {
-        headers: { Authorization: req.headers.get("Authorization")! },
-      },
+      global: { headers: { Authorization: authHeader! } },
     });
 
-    const tagRows = tags.map((label) => ({ video_id, label }));
-    const { error: insertError } = await supabase.from("tags").insert(tagRows);
+    // 1. Fetch user to get user_id for categories
+    const { data: userData, error: userError } = await supabase.auth.getUser(
+      authHeader?.replace("Bearer ", "") || "",
+    );
 
-    if (insertError) {
-      console.error("Supabase insert error:", JSON.stringify(insertError));
-      throw new Error(insertError.message);
+    if (userError || !userData?.user) {
+      throw new Error("Unauthorized");
     }
 
-    return jsonResponse({ tags });
+    // 2. Fetch user categories
+    const { data: categories, error: catError } = await supabase
+      .from("categories")
+      .select("id, label")
+      .eq("user_id", userData.user.id);
+
+    if (catError) {
+      throw new Error("Failed to fetch categories");
+    }
+
+    // 3. Generate category ID via Gemini
+    const categoryId = await generateCategory(
+      title,
+      platform || "unknown",
+      categories || [],
+    );
+
+    if (categoryId) {
+      // 4. Update the video with the new category_id
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ category_id: categoryId })
+        .eq("id", video_id);
+
+      if (updateError) {
+        console.error("Supabase update error:", JSON.stringify(updateError));
+        throw new Error(updateError.message);
+      }
+    }
+
+    return jsonResponse({ categoryId });
   } catch (err: unknown) {
     const message =
       err instanceof Error ? err.message : "Internal server error";
 
-    console.error("auto-tag error:", message);
+    console.error("auto-categorize error:", message);
     return jsonResponse({ error: message }, 500);
   }
 });

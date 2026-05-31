@@ -1,20 +1,22 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { PackageOpen, Plus, Sparkles } from "lucide-react";
+import { PackageOpen, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { PlatformFilter } from "@/components/FilterBar";
 import FilterBar from "@/components/FilterBar";
 import AddToCollectionModal from "@/components/modals/AddToCollectionModal";
 import DeleteConfirmationModal from "@/components/modals/DeleteConfirmationModal";
+import EditCategoryModal from "@/components/modals/EditCategoryModal";
 import EditNoteModal from "@/components/modals/EditNoteModal";
-import EditTagsModal from "@/components/modals/EditTagsModal";
 import SaveSheet from "@/components/SaveSheet";
 import VideoCard from "@/components/VideoCard";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useCategories } from "@/hooks/useCategories";
 import { useMeta } from "@/hooks/useMeta";
 import { useTitle } from "@/hooks/useTitle";
 import { useVideos } from "@/hooks/useVideos";
+import { cn } from "@/lib/utils";
 import type { Video } from "@/types/video";
 
 export default function HomePage() {
@@ -25,10 +27,17 @@ export default function HomePage() {
   });
 
   const { session } = useAuth();
-  const { videos, loading, updateVideoTags, updateVideoNotes, deleteVideo } =
-    useVideos();
+  const {
+    videos,
+    loading,
+    updateVideoCategory,
+    updateVideoNotes,
+    deleteVideo,
+    deleteVideos,
+  } = useVideos();
+  const { categories } = useCategories();
   const [activePlatform, setActivePlatform] = useState<PlatformFilter>("all");
-  const [activeTags, setActiveTags] = useState<string[]>([]);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   const [editingNotesVideo, setEditingNotesVideo] = useState<Video | null>(
@@ -38,6 +47,10 @@ export default function HomePage() {
     useState<Video | null>(null);
   const [videoToDelete, setVideoToDelete] = useState<Video | null>(null);
   const [isSaveSheetOpen, setIsSaveSheetOpen] = useState(false);
+
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedVideoIds, setSelectedVideoIds] = useState<string[]>([]);
+  const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [showSuccessToast, setShowSuccessToast] = useState(false);
@@ -49,33 +62,35 @@ export default function HomePage() {
     }
   }, [searchParams, setSearchParams]);
 
-  // Derive top tags
-  const tagCounts = new Map<string, number>();
-  videos.forEach((v) => {
-    v.tags?.forEach((t) => {
-      tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
-    });
-  });
+  useEffect(() => {
+    if (isSelectionMode) {
+      document.body.classList.add("selection-mode-active");
+    } else {
+      document.body.classList.remove("selection-mode-active");
+    }
+    return () => {
+      document.body.classList.remove("selection-mode-active");
+    };
+  }, [isSelectionMode]);
 
-  const topTags = Array.from(tagCounts.entries())
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 20);
-
-  const toggleTag = (tag: string) => {
-    setActiveTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+  const handleSelectVideo = useCallback((id: string, selected: boolean) => {
+    setSelectedVideoIds((prev) =>
+      selected ? [...prev, id] : prev.filter((vId) => vId !== id),
     );
-  };
+  }, []);
+
+  const handleCancelSelection = useCallback(() => {
+    setIsSelectionMode(false);
+    setSelectedVideoIds([]);
+  }, []);
 
   const filteredVideos = videos.filter((video) => {
     const matchesPlatform =
       activePlatform === "all" || video.platform === activePlatform;
 
-    // AND logic for tags
-    const matchesManualTags =
-      activeTags.length === 0 ||
-      activeTags.every((tag) => video.tags?.includes(tag));
+    // logic for category
+    const matchesCategory =
+      activeCategory === null || video.categoryId === activeCategory;
 
     const query = searchQuery.toLowerCase();
 
@@ -83,17 +98,31 @@ export default function HomePage() {
       !searchQuery ||
       video.title.toLowerCase().includes(query) ||
       video.author?.toLowerCase().includes(query) ||
-      video.tags?.some((tag) => tag.toLowerCase().includes(query)) ||
       video.notes?.toLowerCase().includes(query);
 
-    return matchesPlatform && matchesManualTags && matchesSearch;
+    return matchesPlatform && matchesCategory && matchesSearch;
   });
 
   const clearAllFilters = useCallback(() => {
     setActivePlatform("all");
-    setActiveTags([]);
+    setActiveCategory(null);
     setSearchQuery("");
   }, []);
+
+  const toggleSelectAll = useCallback(() => {
+    const visibleIds = filteredVideos.map((v) => v.id);
+    const allSelected = visibleIds.every((id) => selectedVideoIds.includes(id));
+    if (allSelected) {
+      setSelectedVideoIds((prev) =>
+        prev.filter((id) => !visibleIds.includes(id)),
+      );
+    } else {
+      setSelectedVideoIds((prev) => {
+        const union = new Set([...prev, ...visibleIds]);
+        return Array.from(union);
+      });
+    }
+  }, [filteredVideos, selectedVideoIds]);
 
   const userName =
     session?.user?.user_metadata?.display_name ||
@@ -104,22 +133,45 @@ export default function HomePage() {
 
   // Check if any filters are active
   const hasActiveFilters =
-    activeTags.length > 0 || activePlatform !== "all" || searchQuery.length > 0;
+    activeCategory !== null ||
+    activePlatform !== "all" ||
+    searchQuery.length > 0;
 
   return (
     <main className="min-h-screen relative">
       {/* Compact Welcome Bar */}
       <section className="container mx-auto max-w-7xl px-4 md:px-8 pt-6 pb-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-serif text-xl font-bold tracking-tight text-foreground md:text-2xl">
             Welcome back, {userName}
           </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-xs font-semibold text-primary">
-            {videoCount} videos
-          </span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-xs font-semibold text-primary whitespace-nowrap">
+              {videoCount} videos
+            </span>
+            {videoCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSelectionMode) {
+                    handleCancelSelection();
+                  } else {
+                    setIsSelectionMode(true);
+                  }
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold cursor-pointer border transition-all duration-200 whitespace-nowrap",
+                  isSelectionMode
+                    ? "bg-destructive/15 text-destructive border-destructive/30 hover:bg-destructive/20"
+                    : "bg-white/5 text-foreground/75 border-border/40 hover:bg-white/10",
+                )}
+              >
+                {isSelectionMode ? "Cancel Selection" : "Select Videos"}
+              </button>
+            )}
+          </div>
         </div>
       </section>
-
 
       {/* Sticky Filter Bar */}
       <FilterBar
@@ -127,9 +179,9 @@ export default function HomePage() {
         onSearchChange={setSearchQuery}
         activePlatform={activePlatform}
         onSelectPlatform={setActivePlatform}
-        activeTags={activeTags}
-        onToggleTag={toggleTag}
-        topTags={topTags}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+        categories={categories}
         videos={videos}
         filteredCount={filteredVideos.length}
         totalCount={videoCount}
@@ -156,11 +208,14 @@ export default function HomePage() {
                 >
                   <VideoCard
                     video={video}
-                    onEditTags={(v) => setEditingVideo(v)}
+                    onEditCategory={(v) => setEditingVideo(v)}
                     onEditNotes={(v) => setEditingNotesVideo(v)}
                     onAddToCollection={(v) => setAddingVideoToCollection(v)}
-                    onTagClick={(tag) => setActiveTags([tag])}
+                    onCategoryClick={(catId) => setActiveCategory(catId)}
                     onRemove={() => setVideoToDelete(video)}
+                    isSelectionMode={isSelectionMode}
+                    isSelected={selectedVideoIds.includes(video.id)}
+                    onSelect={handleSelectVideo}
                   />
                 </motion.div>
               ))}
@@ -199,21 +254,71 @@ export default function HomePage() {
       </section>
 
       {/* Floating Action Button */}
-      <div className="fixed bottom-24 right-6 md:bottom-12 md:right-12 z-50">
-        <button
-          onClick={() => setIsSaveSheetOpen(true)}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          aria-label="Add new video"
-        >
-          <Plus className="h-6 w-6" />
-        </button>
-      </div>
+      {!isSelectionMode && (
+        <div className="fixed bottom-24 right-6 md:bottom-12 md:right-12 z-50">
+          <button
+            type="button"
+            onClick={() => setIsSaveSheetOpen(true)}
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer"
+            aria-label="Add new video"
+          >
+            <Plus className="h-6 w-6" />
+          </button>
+        </div>
+      )}
 
-      <EditTagsModal
+      {/* Floating Selection actions bar */}
+      <AnimatePresence>
+        {isSelectionMode && (
+          <motion.div
+            initial={{ opacity: 0, y: 100, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: 100, x: "-50%" }}
+            className="fixed bottom-6 left-1/2 z-50 flex items-center gap-2 rounded-2xl border border-border/40 bg-background/90 px-3 py-2.5 shadow-2xl backdrop-blur-xl w-[calc(100%-2rem)] sm:w-auto sm:min-w-[400px] sm:px-6 sm:py-3 sm:gap-4 justify-between text-foreground md:bottom-8"
+          >
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="text-xs font-semibold text-foreground/70 whitespace-nowrap">
+                {selectedVideoIds.length} selected
+              </span>
+              {filteredVideos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={toggleSelectAll}
+                  className="text-xs font-semibold text-primary hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  {filteredVideos.every((v) => selectedVideoIds.includes(v.id))
+                    ? "Deselect All"
+                    : "Select All"}
+                </button>
+              )}
+            </div>
+            <div className="flex gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={handleCancelSelection}
+                className="rounded-lg bg-foreground/5 hover:bg-foreground/10 px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold text-foreground/80 cursor-pointer transition-colors whitespace-nowrap"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={selectedVideoIds.length === 0}
+                onClick={() => setIsBulkDeleteModalOpen(true)}
+                className="rounded-lg bg-destructive hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold text-white cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Trash2 className="size-3.5" />
+                Delete
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <EditCategoryModal
         isOpen={!!editingVideo}
         onClose={() => setEditingVideo(null)}
         video={editingVideo}
-        onSaveTags={updateVideoTags}
+        onSaveCategory={updateVideoCategory}
       />
 
       <EditNoteModal
@@ -246,6 +351,19 @@ export default function HomePage() {
         description="Are you sure you want to remove this video? This action cannot be undone."
       />
 
+      <DeleteConfirmationModal
+        isOpen={isBulkDeleteModalOpen}
+        onClose={() => setIsBulkDeleteModalOpen(false)}
+        onConfirm={async () => {
+          if (selectedVideoIds.length > 0) {
+            await deleteVideos(selectedVideoIds);
+            handleCancelSelection();
+          }
+        }}
+        title={`Delete ${selectedVideoIds.length} ${selectedVideoIds.length === 1 ? "Video" : "Videos"}`}
+        description={`Are you sure you want to permanently delete the ${selectedVideoIds.length} selected ${selectedVideoIds.length === 1 ? "video" : "videos"}? This action cannot be undone.`}
+      />
+
       {/* Premium Upgrade Success Toast */}
       <AnimatePresence>
         {showSuccessToast && (
@@ -269,6 +387,7 @@ export default function HomePage() {
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setShowSuccessToast(false)}
               className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors cursor-pointer"
             >

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AddVideosModal from "@/components/modals/AddVideosModal";
 import DeleteConfirmationModal from "@/components/modals/DeleteConfirmationModal";
+import EditCategoryModal from "@/components/modals/EditCategoryModal";
 import EditNoteModal from "@/components/modals/EditNoteModal";
-import EditTagsModal from "@/components/modals/EditTagsModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import VideoCard from "@/components/VideoCard";
@@ -24,7 +24,7 @@ export default function CollectionDetailPage() {
     collectionName,
     addVideosToCollection,
     removeVideoFromCollection,
-    updateVideoTags,
+    updateVideoCategory,
     updateVideoNotes,
   } = useCollectionDetail(id);
 
@@ -168,7 +168,7 @@ export default function CollectionDetailPage() {
               key={video.id}
               video={video}
               onRemove={() => setVideoToRemove(video)}
-              onEditTags={(v) => setEditingVideo(v)}
+              onEditCategory={(v) => setEditingVideo(v)}
               onEditNotes={(v) => setEditingNotesVideo(v)}
             />
           ))}
@@ -182,11 +182,11 @@ export default function CollectionDetailPage() {
         alreadyInCollection={videos.map((v) => v.id)}
       />
 
-      <EditTagsModal
+      <EditCategoryModal
         isOpen={!!editingVideo}
         onClose={() => setEditingVideo(null)}
         video={editingVideo}
-        onSaveTags={updateVideoTags}
+        onSaveCategory={updateVideoCategory}
       />
 
       <EditNoteModal

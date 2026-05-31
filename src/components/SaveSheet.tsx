@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Loader2, X } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
   ResponsiveModalHeader,
   ResponsiveModalTitle,
 } from "@/components/ui/responsive-modal";
+import { useCategories } from "@/hooks/useCategories";
 import { useSaveVideoFlow } from "@/hooks/useSaveVideoFlow";
 import { useVideos } from "@/hooks/useVideos";
 import { detectPlatform } from "@/lib/shareTarget";
@@ -27,22 +28,22 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 const LOADING_MESSAGES = [
   "Fetching title and thumbnail...",
-  "Adding smart tags...",
+  "Categorizing video...",
   "Saving to your library...",
 ];
 
 export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
   const { refresh } = useVideos();
+  const { categories } = useCategories();
   const {
     state,
     savedVideo,
-    tags,
+    categoryId,
     notes,
     title,
     errorMsg,
     save,
-    addTag,
-    removeTag,
+    updateCategory,
     setNotes,
     updateNotes,
     setTitle,
@@ -51,7 +52,6 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
   } = useSaveVideoFlow();
 
   const [url, setUrl] = useState("");
-  const [tagInput, setTagInput] = useState("");
   const [loadMsgIdx, setLoadMsgIdx] = useState(0);
 
   const platform = url ? detectPlatform(url) : null;
@@ -76,14 +76,8 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
   const handleClose = () => {
     reset();
     setUrl("");
-    setTagInput("");
     refresh();
     onClose();
-  };
-
-  const handleAddTag = () => {
-    addTag(tagInput);
-    setTagInput("");
   };
 
   const showInput = state === "idle";
@@ -275,40 +269,22 @@ export default function SaveSheet({ isOpen, onClose }: SaveSheetProps) {
 
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">
-                      Tags
+                      Category
                     </label>
-                    <div className="flex flex-wrap gap-2 mb-2">
-                      {tags.map((tag) => (
-                        <div
-                          key={tag}
-                          className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
-                        >
-                          <span className="opacity-50">#</span>
-                          {tag}
-                          <button
-                            onClick={() => removeTag(tag)}
-                            type="button"
-                            className="ml-1 opacity-50 hover:opacity-100 p-1"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleAddTag();
-                      }}
+                    <select
+                      value={categoryId || ""}
+                      onChange={(e) => updateCategory(e.target.value)}
+                      className="w-full h-10 px-3 text-sm rounded-xl border bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                     >
-                      <Input
-                        placeholder="Add a tag and press Enter..."
-                        value={tagInput}
-                        onChange={(e) => setTagInput(e.target.value)}
-                        className="h-10 sm:h-8 text-sm bg-transparent border-dashed"
-                        enterKeyHint="done"
-                      />
-                    </form>
+                      <option value="" disabled>
+                        Select a category
+                      </option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="space-y-2">

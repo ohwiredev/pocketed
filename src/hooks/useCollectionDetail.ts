@@ -29,7 +29,7 @@ export function useCollectionDetail(collectionId: string | undefined) {
       const { data, error } = await supabase
         .from("collection_videos")
         .select(`
-          video:videos(*, tags(label))
+          video:videos(*)
         `)
         .eq("collection_id", collectionId)
         .order("created_at", { ascending: false });
@@ -45,7 +45,7 @@ export function useCollectionDetail(collectionId: string | undefined) {
         aspectRatio: v.video.aspect_ratio,
         notes: v.video.notes,
         author: v.video.author,
-        tags: v.video.tags ? v.video.tags.map((t: any) => t.label) : [],
+        categoryId: v.video.category_id,
         createdAt: v.video.created_at,
       })) as Video[];
     },
@@ -94,35 +94,26 @@ export function useCollectionDetail(collectionId: string | undefined) {
     }
   };
 
-  const updateVideoTags = async (videoId: string, newTags: string[]) => {
+  const updateVideoCategory = async (
+    videoId: string,
+    categoryId: string | undefined,
+  ) => {
     try {
-      // 1. Delete existing tags
-      const { error: deleteError } = await supabase
-        .from("tags")
-        .delete()
-        .eq("video_id", videoId);
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ category_id: categoryId || null })
+        .eq("id", videoId);
 
-      if (deleteError) throw deleteError;
+      if (updateError) throw updateError;
 
-      // 2. Insert new tags
-      if (newTags.length > 0) {
-        const { error: insertError } = await supabase
-          .from("tags")
-          .insert(newTags.map((tag) => ({ video_id: videoId, label: tag })));
-
-        if (insertError) throw insertError;
-      }
-
-      // 3. Optimistically update local data
+      // Optimistically update local data
       mutateVideos(
         (prevVideos) =>
-          prevVideos?.map((v) =>
-            v.id === videoId ? { ...v, tags: newTags } : v,
-          ),
+          prevVideos?.map((v) => (v.id === videoId ? { ...v, categoryId } : v)),
         false,
       );
     } catch (err: any) {
-      console.error("Failed to update tags in collection", err.message);
+      console.error("Failed to update category in collection", err.message);
       throw err;
     }
   };
@@ -156,7 +147,7 @@ export function useCollectionDetail(collectionId: string | undefined) {
     error: (colError || videosError)?.message || null,
     addVideosToCollection,
     removeVideoFromCollection,
-    updateVideoTags,
+    updateVideoCategory,
     updateVideoNotes,
     mutateVideos,
   };

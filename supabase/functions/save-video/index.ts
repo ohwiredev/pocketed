@@ -387,16 +387,21 @@ Deno.serve(async (req) => {
   // Invoke auto-tag function synchronously so tags are ready when returning
   // In a production app, a Database Webhook on INSERT to 'videos' is preferred.
   try {
-    const { error: tagError } = await supabase.functions.invoke("auto-tag", {
-      body: {
-        video_id: video.id,
-        title: video.title,
-        platform: video.platform,
+    const { data: tagData, error: tagError } = await supabase.functions.invoke(
+      "auto-tag",
+      {
+        body: {
+          video_id: video.id,
+          title: video.title,
+          platform: video.platform,
+        },
       },
-    });
+    );
 
     if (tagError) {
       console.error("Auto-tag invocation failed:", tagError);
+    } else if (tagData?.categoryId) {
+      video.category_id = tagData.categoryId;
     }
   } catch (err) {
     console.error("Failed to trigger auto-tag:", err);

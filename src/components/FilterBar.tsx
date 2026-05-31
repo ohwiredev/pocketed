@@ -45,10 +45,10 @@ interface FilterBarProps {
   activePlatform: PlatformFilter;
   onSelectPlatform: (platform: PlatformFilter) => void;
 
-  // Tags
-  activeTags: string[];
-  onToggleTag: (tag: string) => void;
-  topTags: { label: string; count: number }[];
+  // Categories
+  activeCategory: string | null;
+  onSelectCategory: (categoryId: string | null) => void;
+  categories: { id: string; label: string }[];
 
   // Data
   videos: Video[];
@@ -64,9 +64,9 @@ export default function FilterBar({
   onSearchChange,
   activePlatform,
   onSelectPlatform,
-  activeTags,
-  onToggleTag,
-  topTags,
+  activeCategory,
+  onSelectCategory,
+  categories,
   videos,
   filteredCount,
   totalCount,
@@ -76,7 +76,9 @@ export default function FilterBar({
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const hasActiveFilters =
-    activeTags.length > 0 || activePlatform !== "all" || searchQuery.length > 0;
+    activeCategory !== null ||
+    activePlatform !== "all" ||
+    searchQuery.length > 0;
   const isFiltering = hasActiveFilters;
 
   // Populated platforms (only show platforms that have videos)
@@ -202,36 +204,32 @@ export default function FilterBar({
                 })}
 
                 {/* Divider */}
-                {topTags.length > 0 && (
+                {categories.length > 0 && (
                   <div className="w-px h-4 bg-border/30 mx-0.5 flex-none" />
                 )}
 
-                {/* Tag Chips */}
-                {topTags.length > 0 && (
+                {/* Category Chips */}
+                {categories.length > 0 && (
                   <>
                     <button
-                      onClick={() => {
-                        if (activeTags.length > 0) {
-                          for (const t of activeTags) onToggleTag(t);
-                        }
-                      }}
+                      onClick={() => onSelectCategory(null)}
                       className={cn(
                         "flex-none inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-200 cursor-pointer",
-                        activeTags.length === 0
+                        activeCategory === null
                           ? "bg-primary text-primary-foreground shadow-sm shadow-primary/15"
                           : "bg-foreground/4 text-foreground/45 hover:bg-foreground/8 hover:text-foreground/65 border border-border/25",
                       )}
                     >
-                      All Tags
+                      All Categories
                     </button>
 
-                    {topTags.map(({ label, count }) => {
-                      const isActive = activeTags.includes(label);
+                    {categories.map(({ id, label }) => {
+                      const isActive = activeCategory === id;
                       return (
                         <motion.button
-                          key={label}
+                          key={id}
                           layout
-                          onClick={() => onToggleTag(label)}
+                          onClick={() => onSelectCategory(isActive ? null : id)}
                           className={cn(
                             "flex-none inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-200 cursor-pointer",
                             isActive
@@ -239,17 +237,7 @@ export default function FilterBar({
                               : "bg-foreground/4 text-foreground/45 hover:bg-foreground/8 hover:text-foreground/65 border border-border/25",
                           )}
                         >
-                          <span>#{label}</span>
-                          <span
-                            className={cn(
-                              "text-[9px]",
-                              isActive
-                                ? "text-primary-foreground/60"
-                                : "text-foreground/25",
-                            )}
-                          >
-                            {count}
-                          </span>
+                          <span>{label}</span>
                         </motion.button>
                       );
                     })}

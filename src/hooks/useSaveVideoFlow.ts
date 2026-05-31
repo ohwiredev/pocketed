@@ -14,13 +14,12 @@ export type SaveFlowState =
 export type SaveFlowResult = {
   state: SaveFlowState;
   savedVideo: Video | null;
-  tags: string[];
+  categoryId: string | null;
   notes: string;
   title: string;
   errorMsg: string;
   save: (url: string) => Promise<void>;
-  addTag: (label: string) => void;
-  removeTag: (label: string) => void;
+  updateCategory: (categoryId: string) => void;
   setNotes: (notes: string) => void;
   updateNotes: () => void;
   setTitle: (title: string) => void;
@@ -39,7 +38,7 @@ function normalizeVideo(raw: Record<string, unknown>): Video {
     aspectRatio: (raw.aspect_ratio as Video["aspectRatio"]) || "horizontal",
     notes: (raw.notes as string) || "",
     author: raw.author as string | undefined,
-    tags: [],
+    categoryId: raw.category_id as string | undefined,
     createdAt: raw.created_at as string,
   };
 }
@@ -48,7 +47,7 @@ export function useSaveVideoFlow(): SaveFlowResult {
   const { isPro } = useSubscription();
   const [state, setState] = useState<SaveFlowState>("idle");
   const [savedVideo, setSavedVideo] = useState<Video | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [notes, setNotesState] = useState("");
   const [title, setTitleState] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -115,14 +114,10 @@ export function useSaveVideoFlow(): SaveFlowResult {
 
         setSavedVideo(newVideo);
 
-        // Fetch associated tags
-        const { data: tagData } = await supabase
-          .from("tags")
-          .select("label")
-          .eq("video_id", newVideo.id);
-
-        const loadedTags = tagData ? tagData.map((t) => t.label) : [];
-        setTags(loadedTags);
+        // The auto-tag function might have updated the DB and returned the categoryId
+        const fetchedCategoryId =
+          data?.categoryId || newVideo.categoryId || null;
+        setCategoryId(fetchedCategoryId);
         setNotesState(newVideo.notes || "");
         setTitleState(newVideo.title || "");
 
@@ -139,28 +134,13 @@ export function useSaveVideoFlow(): SaveFlowResult {
     [isPro],
   );
 
-  const addTag = useCallback(
-    (label: string) => {
-      const trimmed = label.trim().toLowerCase().replace(/^#/, "");
-      if (!trimmed || !savedVideo) return;
-
-      if (!tags.includes(trimmed)) {
-        const newTags = [...tags, trimmed];
-        setTags(newTags);
-        updateVideoTagsInDb(savedVideo.id, newTags);
-      }
-    },
-    [tags, savedVideo],
-  );
-
-  const removeTag = useCallback(
-    (label: string) => {
+  const updateCategory = useCallback(
+    (newCategoryId: string) => {
       if (!savedVideo) return;
-      const newTags = tags.filter((t) => t !== label);
-      setTags(newTags);
-      updateVideoTagsInDb(savedVideo.id, newTags);
+      setCategoryId(newCategoryId);
+      updateVideoCategoryInDb(savedVideo.id, newCategoryId);
     },
-    [tags, savedVideo],
+    [savedVideo],
   );
 
   const setNotes = useCallback((value: string) => {
@@ -188,7 +168,7 @@ export function useSaveVideoFlow(): SaveFlowResult {
   const reset = useCallback(() => {
     setState("idle");
     setSavedVideo(null);
-    setTags([]);
+    setCategoryId(null);
     setNotesState("");
     setTitleState("");
     setErrorMsg("");
@@ -197,13 +177,12 @@ export function useSaveVideoFlow(): SaveFlowResult {
   return {
     state,
     savedVideo,
-    tags,
+    categoryId,
     notes,
     title,
     errorMsg,
     save,
-    addTag,
-    removeTag,
+    updateCategory,
     setNotes,
     updateNotes,
     setTitle,
@@ -214,25 +193,20 @@ export function useSaveVideoFlow(): SaveFlowResult {
 
 // ── Database helpers (kept separate from hook to avoid SWR dependency) ──
 
-async function updateVideoTagsInDb(videoId: string, newTags: string[]) {
+async function updateVideoCategoryInDb(
+  videoId: string,
+  categoryId: string | null,
+) {
   try {
-    const { error: deleteError } = await supabase
-      .from("tags")
-      .delete()
-      .eq("video_id", videoId);
+    const { error: updateError } = await supabase
+      .from("videos")
+      .update({ category_id: categoryId })
+      .eq("id", videoId);
 
-    if (deleteError) throw deleteError;
-
-    if (newTags.length > 0) {
-      const { error: insertError } = await supabase
-        .from("tags")
-        .insert(newTags.map((tag) => ({ video_id: videoId, label: tag })));
-
-      if (insertError) throw insertError;
-    }
+    if (updateError) throw updateError;
   } catch (err: unknown) {
     const errorMsg =
-      err instanceof Error ? err.message : "Failed to update tags";
+      err instanceof Error ? err.message : "Failed to update category";
     console.error(errorMsg);
     throw err;
   }

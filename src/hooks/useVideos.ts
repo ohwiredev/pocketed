@@ -12,7 +12,7 @@ export function useVideos() {
     async () => {
       const { data, error: fetchError } = await supabase
         .from("videos")
-        .select("*, tags(label)")
+        .select("*")
         .eq("user_id", user?.id)
         .order("created_at", { ascending: false });
 
@@ -28,7 +28,7 @@ export function useVideos() {
         aspectRatio: v.aspect_ratio,
         notes: v.notes,
         author: v.author,
-        tags: v.tags ? v.tags.map((t: any) => t.label) : [],
+        categoryId: v.category_id,
         createdAt: v.created_at,
       }));
 
@@ -40,35 +40,26 @@ export function useVideos() {
     },
   );
 
-  const updateVideoTags = async (videoId: string, newTags: string[]) => {
+  const updateVideoCategory = async (
+    videoId: string,
+    categoryId: string | undefined,
+  ) => {
     try {
-      // 1. Delete existing tags
-      const { error: deleteError } = await supabase
-        .from("tags")
-        .delete()
-        .eq("video_id", videoId);
+      const { error: updateError } = await supabase
+        .from("videos")
+        .update({ category_id: categoryId || null })
+        .eq("id", videoId);
 
-      if (deleteError) throw deleteError;
+      if (updateError) throw updateError;
 
-      // 2. Insert new tags
-      if (newTags.length > 0) {
-        const { error: insertError } = await supabase
-          .from("tags")
-          .insert(newTags.map((tag) => ({ video_id: videoId, label: tag })));
-
-        if (insertError) throw insertError;
-      }
-
-      // 3. Optimistically update local data
+      // Optimistically update local data
       mutate(
         (prevVideos) =>
-          prevVideos?.map((v) =>
-            v.id === videoId ? { ...v, tags: newTags } : v,
-          ),
+          prevVideos?.map((v) => (v.id === videoId ? { ...v, categoryId } : v)),
         false,
       );
     } catch (err: any) {
-      console.error("Failed to update tags", err.message);
+      console.error("Failed to update category", err.message);
       throw err;
     }
   };
@@ -114,13 +105,33 @@ export function useVideos() {
     }
   };
 
+  const deleteVideos = async (videoIds: string[]) => {
+    try {
+      const { error: deleteError } = await supabase
+        .from("videos")
+        .delete()
+        .in("id", videoIds);
+
+      if (deleteError) throw deleteError;
+
+      mutate(
+        (prevVideos) => prevVideos?.filter((v) => !videoIds.includes(v.id)),
+        false,
+      );
+    } catch (err: any) {
+      console.error("Failed to delete videos", err.message);
+      throw err;
+    }
+  };
+
   return {
     videos: data || [],
     loading: isLoading,
     error: error?.message || null,
     refresh: mutate,
-    updateVideoTags,
+    updateVideoCategory,
     updateVideoNotes,
     deleteVideo,
+    deleteVideos,
   };
 }

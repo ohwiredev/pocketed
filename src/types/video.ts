@@ -8,6 +8,6 @@ export interface Video {
   aspectRatio: "vertical" | "horizontal";
   notes?: string;
   author?: string;
-  tags?: string[];
+  categoryId?: string;
   createdAt: string;
 }

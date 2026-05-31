@@ -2,13 +2,13 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  ResponsiveModal,
-  ResponsiveModalContent,
-  ResponsiveModalDescription,
-  ResponsiveModalFooter,
-  ResponsiveModalHeader,
-  ResponsiveModalTitle,
-} from "@/components/ui/responsive-modal";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface DeleteConfirmationModalProps {
   isOpen: boolean;
@@ -40,24 +40,25 @@ export default function DeleteConfirmationModal({
   };
 
   return (
-    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="sm:max-w-[400px]">
-        <ResponsiveModalHeader className="flex flex-col items-center text-center space-y-4 pt-4">
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[400px]">
+        <DialogHeader className="flex flex-col items-center text-center space-y-4 pt-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="space-y-2 flex flex-col items-center text-center">
-            <ResponsiveModalTitle className="font-serif text-2xl text-center w-full">
+            <DialogTitle className="font-serif text-2xl text-center w-full">
               {title}
-            </ResponsiveModalTitle>
-            <ResponsiveModalDescription className="text-center text-muted-foreground line-clamp-3 w-full">
+            </DialogTitle>
+            <DialogDescription className="text-center text-muted-foreground line-clamp-3 w-full">
               {description}
-            </ResponsiveModalDescription>
+            </DialogDescription>
           </div>
-        </ResponsiveModalHeader>
+        </DialogHeader>
 
-        <ResponsiveModalFooter className="m-0 flex flex-col sm:flex-row gap-2 mt-4 px-4 pb-4 sm:px-0 sm:pb-0">
+        <DialogFooter className="m-0 flex flex-col sm:flex-row gap-2 mt-4 px-4 pb-4 sm:px-0 sm:pb-0">
           <Button
+            type="button"
             variant="ghost"
             onClick={onClose}
             disabled={isDeleting}
@@ -66,6 +67,7 @@ export default function DeleteConfirmationModal({
             Cancel
           </Button>
           <Button
+            type="button"
             variant="destructive"
             onClick={handleConfirm}
             disabled={isDeleting}
@@ -80,8 +82,8 @@ export default function DeleteConfirmationModal({
               "Delete"
             )}
           </Button>
-        </ResponsiveModalFooter>
-      </ResponsiveModalContent>
-    </ResponsiveModal>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

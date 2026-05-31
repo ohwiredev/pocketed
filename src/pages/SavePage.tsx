@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Loader2, X } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import trademark from "@/assets/brand/trademark.svg";
@@ -7,6 +7,7 @@ import PremiumUpgradeModal from "@/components/modals/PremiumUpgradeModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { useCategories } from "@/hooks/useCategories";
 import { useMeta } from "@/hooks/useMeta";
 import { useSaveVideoFlow } from "@/hooks/useSaveVideoFlow";
 import { useTitle } from "@/hooks/useTitle";
@@ -79,16 +80,16 @@ export default function SavePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { session, isInitialized } = useAuth();
+  const { categories } = useCategories();
   const {
     state: flowState,
     savedVideo,
-    tags,
+    categoryId,
     notes,
     title: flowTitle,
     errorMsg,
     save,
-    addTag,
-    removeTag,
+    updateCategory,
     setNotes,
     updateNotes,
     setTitle,
@@ -98,7 +99,6 @@ export default function SavePage() {
 
   const resolvedSharedUrl = resolveSharedUrl(searchParams);
   const [url, setUrl] = useState(resolvedSharedUrl);
-  const [tagInput, setTagInput] = useState("");
   const [pageState, setPageState] = useState<SavePageState>("idle");
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [loadMsgIdx, setLoadMsgIdx] = useState(0);
@@ -430,41 +430,22 @@ export default function SavePage() {
 
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                        Tags
+                        Category
                       </label>
-                      <div className="flex flex-wrap gap-2">
-                        {tags.map((tag) => (
-                          <div
-                            key={tag}
-                            className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
-                          >
-                            <span className="opacity-50">#</span>
-                            {tag}
-                            <button
-                              onClick={() => removeTag(tag)}
-                              type="button"
-                              className="ml-1 p-1 opacity-50 hover:opacity-100"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          addTag(tagInput);
-                          setTagInput("");
-                        }}
+                      <select
+                        value={categoryId || ""}
+                        onChange={(e) => updateCategory(e.target.value)}
+                        className="w-full h-10 px-3 text-sm rounded-xl border bg-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary font-semibold"
                       >
-                        <Input
-                          placeholder="Add a tag and press Enter..."
-                          value={tagInput}
-                          onChange={(e) => setTagInput(e.target.value)}
-                          className="h-10 border-dashed bg-transparent text-sm"
-                          enterKeyHint="done"
-                        />
-                      </form>
+                        <option value="" disabled>
+                          Select a category
+                        </option>
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-2">
