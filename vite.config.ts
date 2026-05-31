@@ -96,7 +96,7 @@ export default defineConfig({
         enabled: true,
       },
     }),
-    cloudflare()
+    cloudflare(),
   ],
   resolve: {
     alias: {
